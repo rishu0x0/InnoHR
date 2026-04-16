@@ -1,0 +1,175 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model users {
+  id                String    @id @default(uuid()) @db.Uuid
+  mobile_number     String    @db.VarChar(20)
+  country_code      String    @db.VarChar(10)
+  password_hash     String?   @db.VarChar(255)
+  full_name         String?   @db.VarChar(255)
+  role              String?   @db.VarChar(50)  
+  email             String?   @unique @db.VarChar(255)
+  email_verified    Boolean   @default(false)
+  profile_image_url String?   @db.Text
+  aadhar_number     String    @db.VarChar(12)
+  created_at        DateTime  @default(now()) @db.Timestamp(6)
+  updated_at        DateTime  @updatedAt @db.Timestamp(6)
+  last_login_at     DateTime? @db.Timestamp(6)
+
+  attendance_master      AttendanceMaster[]
+  attendance_stg         AttendanceStg[]
+  site_user_assignments  SiteUserAssignment[]
+  announcements_created  Announcement[]
+  documents              user_documents[]
+
+  @@unique([country_code, mobile_number], name: "country_code_mobile_number")
+
+  @@map("users")
+}
+
+model AttendanceMaster {
+  id                  String    @id @default(uuid()) @db.Uuid
+  worker_id           String    @db.Uuid
+  site_id             String?   @db.Uuid
+  date                DateTime  @db.Date
+  first_punch_in_time DateTime? @db.Timestamp(6)
+  last_punch_out_time DateTime? @db.Timestamp(6)
+  total_hours         Decimal?  @db.Decimal(10, 2)
+  created_at          DateTime  @default(now()) @db.Timestamp(6)
+  updated_at          DateTime  @updatedAt @db.Timestamp(6)
+
+  worker              users     @relation(fields: [worker_id], references: [id], onDelete: Cascade)
+  site                Site?     @relation(fields: [site_id], references: [id], onDelete: Restrict)
+
+  @@unique([worker_id, date])
+  @@index([worker_id])
+  @@index([date])
+  @@map("attendance")
+}
+
+model AttendanceStg {
+  id                   String    @id @default(uuid()) @db.Uuid
+  worker_id            String    @db.Uuid
+  site_id              String?   @db.Uuid
+  punch_in_time        DateTime  @db.Timestamp(6)
+  punch_in_latitude    Decimal   @db.Decimal(10, 8)
+  punch_in_longitude   Decimal   @db.Decimal(11, 8)
+  punch_in_selfie_url  String    @db.Text
+  punch_out_time       DateTime? @db.Timestamp(6)
+  punch_out_latitude   Decimal?  @db.Decimal(10, 8)
+  punch_out_longitude  Decimal?  @db.Decimal(11, 8)
+  punch_out_selfie_url String?   @db.Text
+  total_hours          Decimal?  @db.Decimal(10, 2)
+  created_at           DateTime  @default(now()) @db.Timestamp(6)
+  updated_at           DateTime  @updatedAt @db.Timestamp(6)
+
+  worker               users     @relation(fields: [worker_id], references: [id], onDelete: Cascade)
+  site                 Site?     @relation(fields: [site_id], references: [id], onDelete: Restrict)
+
+  @@index([worker_id])
+  @@index([punch_in_time])
+  @@index([worker_id, punch_in_time])
+  @@map("attendance_stg")
+}
+
+model Site {
+  id                    String               @id @default(uuid()) @db.Uuid
+  code                  String?              @unique @db.VarChar(50)
+  name                  String               @db.VarChar(255)
+  address               String?              @db.Text
+  latitude              Decimal?             @db.Decimal(10, 8)
+  longitude             Decimal?             @db.Decimal(11, 8)
+  is_active             Boolean              @default(true)
+  created_at            DateTime             @default(now()) @db.Timestamp(6)
+  updated_at            DateTime             @updatedAt @db.Timestamp(6)
+  attendance_master     AttendanceMaster[]
+  attendance_stg        AttendanceStg[]
+  announcements         Announcement[]
+  site_user_assignments SiteUserAssignment[]
+
+  @@map("sites")
+}
+
+model Announcement {
+  id          String    @id @default(uuid()) @db.Uuid
+  site_id     String?   @db.Uuid
+  title       String    @db.VarChar(255)
+  message     String    @db.Text
+  priority    String    @db.VarChar(20) @default("medium")
+  expiry_date DateTime? @db.Timestamp(6)
+  is_active   Boolean   @default(true)
+  created_by  String?   @db.Uuid
+  created_at  DateTime  @default(now()) @db.Timestamp(6)
+  updated_at  DateTime  @updatedAt @db.Timestamp(6)
+
+  site        Site?     @relation(fields: [site_id], references: [id], onDelete: SetNull)
+  creator     users?    @relation(fields: [created_by], references: [id], onDelete: SetNull)
+
+  @@index([site_id])
+  @@index([created_by])
+  @@map("announcements")
+}
+
+enum AssignedRole {
+  worker
+  sitecoordinator
+}
+
+model SiteUserAssignment {
+  id            String       @id @default(uuid()) @db.Uuid
+  site_id       String       @db.Uuid
+  user_id       String       @db.Uuid
+  assigned_role AssignedRole
+  created_at    DateTime     @default(now()) @db.Timestamp(6)
+  updated_at    DateTime     @updatedAt @db.Timestamp(6)
+
+  site          Site         @relation(fields: [site_id], references: [id], onDelete: Cascade)
+  user          users        @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([site_id, user_id])
+  @@index([site_id])
+  @@index([user_id])
+  @@map("site_user_assignments")
+}
+
+model user_documents {
+  id            String   @id @default(uuid()) @db.Uuid
+  user_id       String   @db.Uuid
+  document_type String   @db.VarChar(50)
+  file_name     String   @db.VarChar(255)
+  file_type     String   @db.VarChar(100)
+  file_size     Int      @db.Integer
+  file_data     Bytes    @db.ByteA
+  uploaded_at   DateTime @default(now()) @db.Timestamp(6)
+
+  user          users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, document_type])
+  @@index([user_id])
+  @@map("user_documents")
+}
+
+model email_otps {
+  id         String   @id @default(uuid()) @db.Uuid
+  email      String   @db.VarChar(255)
+  otp        String   @db.VarChar(6)
+  expires_at DateTime @db.Timestamp(6)
+  is_used    Boolean  @default(false)
+  created_at DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([email])
+  @@map("email_otps")
+}

@@ -1,0 +1,16 @@
+
+Invalid `prisma.users.create()` invocation in
+D:\Backup Flutter App\SiteTracker-main\SiteTracker-main\flutter_application_1\backend\test_prisma.js:6:41
+
+  3 
+  4 async function test() {
+  5     try {
+→ 6         const user = await prisma.users.create(
+error: Environment variable not found: DATABASE_URL.
+  -->  schema.prisma:13
+   | 
+12 |   provider = "postgresql"
+13 |   url      = env("DATABASE_URL")
+   | 
+
+Validation Error Count: 1
