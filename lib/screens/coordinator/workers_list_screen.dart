@@ -17,7 +17,7 @@ class _WorkersListScreenState extends State<WorkersListScreen> {
       'id': '1',
       'name': 'John Doe',
       'mobile': '+91 9876543210',
-      'role': 'Construction Worker',
+      'role': 'Outsourced Personnel',
       'status': 'active',
       'punchedIn': true,
       'tasksCompleted': 12,
@@ -69,7 +69,7 @@ class _WorkersListScreenState extends State<WorkersListScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Workers on Site'),
+        title: const Text('Outsourced Personnel on Site'),
         elevation: 0,
       ),
       body: Column(
@@ -77,7 +77,7 @@ class _WorkersListScreenState extends State<WorkersListScreen> {
           // Search bar
           Container(
             padding: const EdgeInsets.all(16),
-            color: Theme.of(context).colorScheme.primary.withOpacity(0.05),
+            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.05),
             child: TextField(
               onChanged: (value) {
                 setState(() {
@@ -130,7 +130,7 @@ class _WorkersListScreenState extends State<WorkersListScreen> {
           Expanded(
             child: _buildStatCard(
               icon: Icons.people,
-              label: 'Total Workers',
+              label: 'Total Outsourced Personnel',
               value: _workers.length.toString(),
               color: Colors.blue,
             ),
@@ -204,7 +204,7 @@ class _WorkersListScreenState extends State<WorkersListScreen> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(
-          color: isActive ? Colors.green.withOpacity(0.3) : Colors.grey.withOpacity(0.3),
+          color: isActive ? Colors.green.withValues(alpha: 0.3) : Colors.grey.withValues(alpha: 0.3),
           width: 1,
         ),
       ),
@@ -220,7 +220,7 @@ class _WorkersListScreenState extends State<WorkersListScreen> {
                 children: [
                   CircleAvatar(
                     radius: 24,
-                    backgroundColor: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                    backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
                     child: Text(
                       worker['name'].toString()[0].toUpperCase(),
                       style: TextStyle(
@@ -257,7 +257,7 @@ class _WorkersListScreenState extends State<WorkersListScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: Colors.green.withOpacity(0.2),
+                        color: Colors.green.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Row(
@@ -317,7 +317,7 @@ class _WorkersListScreenState extends State<WorkersListScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
@@ -387,7 +387,7 @@ class _WorkersListScreenState extends State<WorkersListScreen> {
                 children: [
                   CircleAvatar(
                     radius: 32,
-                    backgroundColor: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                    backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
                     child: Text(
                       worker['name'].toString()[0].toUpperCase(),
                       style: TextStyle(
@@ -499,7 +499,7 @@ class _WorkersListScreenState extends State<WorkersListScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(

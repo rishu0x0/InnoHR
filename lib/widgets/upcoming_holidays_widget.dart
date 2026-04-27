@@ -222,7 +222,7 @@ class UpcomingHolidaysWidget extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppSpacing.radiusMD),
         boxShadow: AppColors.subtleShadow,
         border: holiday.isImportant 
-            ? Border.all(color: Theme.of(context).colorScheme.primary.withOpacity(0.3), width: 1.5)
+            ? Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3), width: 1.5)
             : Border.all(color: Theme.of(context).colorScheme.outlineVariant, width: 1),
       ),
       child: Column(

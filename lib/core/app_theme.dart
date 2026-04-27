@@ -97,7 +97,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusMD)),
           textStyle: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.w600),
         ).copyWith(
-          overlayColor: MaterialStateProperty.all(AppColors.onPrimary.withOpacity(0.1)),
+          overlayColor: MaterialStateProperty.all(AppColors.onPrimary.withValues(alpha: 0.1)),
         ),
       ),
 
@@ -123,7 +123,7 @@ class AppTheme {
       // Input fields slightly darker than canvas to look "fillable"
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFFE2E8F0).withOpacity(0.5), // Slate 200 translucent
+        fillColor: const Color(0xFFE2E8F0).withValues(alpha: 0.5), // Slate 200 translucent
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusMD),
@@ -345,7 +345,7 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.surfaceVariantDark, 
         elevation: 0,
-        indicatorColor: AppColors.primaryDark.withOpacity(0.2),
+        indicatorColor: AppColors.primaryDark.withValues(alpha: 0.2),
         iconTheme: MaterialStateProperty.resolveWith((states) {
           if (states.contains(MaterialState.selected)) {
             return const IconThemeData(color: AppColors.primaryDark);

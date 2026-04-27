@@ -43,7 +43,8 @@ const authMiddleware = async (req, res, next) => {
         country_code: true,
         full_name: true,
         role: true,
-        // is_mobile_verified: true,
+        designation: true,
+        office: true,
         profile_image_url: true,
         created_at: true,
         last_login_at: true,
@@ -52,6 +53,29 @@ const authMiddleware = async (req, res, next) => {
 
     if (!user) {
       return sendError(res, 'User not found', 401);
+    }
+
+    // Device-active check for non-gov users with device_id in token
+    const { ENGINEERING_DESIGNATIONS, normalizeRole } = require('../services/auth_service');
+    const NON_GOV_ROLES = ['worker', 'site_coordinator', 'admin'];
+    const effectiveRole = normalizeRole(user.role);
+
+    if (NON_GOV_ROLES.includes(effectiveRole) && decoded.device_id) {
+      const deviceRecord = await prisma.user_devices.findFirst({
+        where: {
+          user_id: user.id,
+          device_id: decoded.device_id,
+          is_active: true,
+        },
+      });
+
+      if (!deviceRecord) {
+        return res.status(401).json({
+          success: false,
+          message: 'Session invalidated. Please log in again.',
+          error_code: 'DEVICE_INACTIVE',
+        });
+      }
     }
 
     // Attach user to request object
@@ -97,6 +121,8 @@ const optionalAuthMiddleware = async (req, res, next) => {
           country_code: true,
           full_name: true,
           role: true,          
+          designation: true,
+          office: true,
           profile_image_url: true,
           created_at: true,
           last_login_at: true,

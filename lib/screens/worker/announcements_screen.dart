@@ -174,7 +174,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(
-          color: priorityColor.withOpacity(0.3),
+          color: priorityColor.withValues(alpha: 0.3),
           width: 2,
         ),
       ),
@@ -197,7 +197,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: priorityColor.withOpacity(0.1),
+                      color: priorityColor.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(
@@ -247,7 +247,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                             vertical: 2,
                           ),
                           decoration: BoxDecoration(
-                            color: priorityColor.withOpacity(0.2),
+                            color: priorityColor.withValues(alpha: 0.2),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
@@ -436,7 +436,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: announcement.priorityColor.withOpacity(0.1),
+                              color: announcement.priorityColor.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Icon(
@@ -465,7 +465,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                                   ),
                                   decoration: BoxDecoration(
                                     color: announcement.priorityColor
-                                        .withOpacity(0.2),
+                                        .withValues(alpha: 0.2),
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(

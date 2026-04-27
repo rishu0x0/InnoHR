@@ -101,7 +101,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                 end: Alignment.bottomRight,
                 colors: [
                   Theme.of(context).colorScheme.primary,
-                  Theme.of(context).colorScheme.primary.withOpacity(0.8),
+                  Theme.of(context).colorScheme.primary.withValues(alpha: 0.8),
                 ],
               ),
             ),
@@ -110,8 +110,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   // App Icon/Logo
-                  Opacity(
-                    opacity: _fadeAnimation.value,
+                  FadeTransition(
+                    opacity: _fadeAnimation,
                     child: Transform.scale(
                       scale: _scaleAnimation.value,
                       child: Container(
@@ -122,7 +122,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                           borderRadius: BorderRadius.circular(30),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.2),
+                              color: Colors.black.withValues(alpha: 0.2),
                               blurRadius: 20,
                               offset: const Offset(0, 10),
                             ),
@@ -150,8 +150,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                   const SizedBox(height: 40),
                   
                   // App Name
-                  Opacity(
-                    opacity: _fadeAnimation.value,
+                  FadeTransition(
+                    opacity: _fadeAnimation,
                     child: const Text(
                       'InnoHR',
                       style: TextStyle(
@@ -166,8 +166,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                   const SizedBox(height: 8),
                   
                   // Tagline
-                  Opacity(
-                    opacity: _fadeAnimation.value,
+                  FadeTransition(
+                    opacity: _fadeAnimation,
                     child: const Text(
                       'Attendance Management System',
                       style: TextStyle(
@@ -181,8 +181,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                   const SizedBox(height: 80),
                   
                   // Powered by text
-                  Opacity(
-                    opacity: _fadeAnimation.value,
+                  FadeTransition(
+                    opacity: _fadeAnimation,
                     child: Column(
                       children: [
                         const Text(
@@ -203,7 +203,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                             letterSpacing: 1.0,
                             shadows: [
                               Shadow(
-                                color: Colors.black.withOpacity(0.3),
+                                color: Colors.black.withValues(alpha: 0.3),
                                 blurRadius: 4,
                                 offset: const Offset(0, 2),
                               ),
@@ -217,8 +217,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
                   const SizedBox(height: 40),
                   
                   // Loading indicator
-                  Opacity(
-                    opacity: _fadeAnimation.value,
+                  FadeTransition(
+                    opacity: _fadeAnimation,
                     child: const SizedBox(
                       width: 30,
                       height: 30,

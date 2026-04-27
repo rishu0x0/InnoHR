@@ -17,9 +17,12 @@ import '../admin/workers_in_my_sites_screen.dart' as admin_workers;
 import '../admin/add_site_screen.dart';
 import '../admin/manage_sites_screen.dart';
 import '../admin/add_site_coordinator_screen.dart';
+import '../admin/assign_dee_to_site_screen.dart';
+import '../admin/assign_ae_to_site_screen.dart';
 import '../admin/promote_site_coordinator_screen.dart';
 import '../coordinator/workers_in_my_sites_screen.dart' as coordinator_workers;
 import '../shared/proxy_attendance_screen.dart';
+import '../shared/change_password_screen.dart';
 import 'punch_in_screen.dart';
 import 'punch_out_screen.dart';
 import 'attendance_history_screen.dart';
@@ -149,40 +152,29 @@ class _WorkerDashboardState extends State<WorkerDashboard> {
   @override
   Widget build(BuildContext context) {
     final userRole = RoleUtils.getUserRole();
+    final destinations = _buildNavDestinations(userRole);
+    final children = _buildTabChildren(userRole);
+
+    // Clamp selectedIndex to valid range when tab count changes per role
+    final clampedIndex = _selectedIndex.clamp(0, destinations.length - 1);
+    if (clampedIndex != _selectedIndex) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _selectedIndex = clampedIndex);
+      });
+    }
+
     return Scaffold(
       body: IndexedStack(
-        index: _selectedIndex,
-        children: [
-          if (userRole != 'admin') _buildHomeTab(),
-          if (userRole != 'worker') _buildWorkspaceTab(),
-          _buildProfileTab(),
-        ],
+        index: clampedIndex,
+        children: children,
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
+        selectedIndex: clampedIndex,
         onDestinationSelected: (index) => setState(() => _selectedIndex = index),
         backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
         indicatorColor: Theme.of(context).colorScheme.secondaryContainer,
-        destinations: [
-          if (userRole != 'admin')
-            const NavigationDestination(
-              icon: Icon(Icons.home_outlined),
-              selectedIcon: Icon(Icons.home, color: AppColors.primary),
-              label: 'Home',
-            ),
-          if (userRole != 'worker')
-            const NavigationDestination(
-              icon: Icon(Icons.grid_view_outlined),
-              selectedIcon: Icon(Icons.grid_view, color: AppColors.primary),
-              label: 'Workspace',
-            ),
-          const NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person, color: AppColors.primary),
-            label: 'Profile',
-          ),
-        ],
+        destinations: destinations,
       ),
     );
   }
@@ -243,6 +235,10 @@ class _WorkerDashboardState extends State<WorkerDashboard> {
                 if (userRole == 'admin') ..._buildAdminWorkspace(),
                 if (userRole == 'site_coordinator') ..._buildCoordinatorWorkspace(),
                 if (userRole == 'worker') ..._buildWorkerWorkspace(),
+                if (userRole == 'se') ..._buildSEWorkspace(),
+                if (userRole == 'ee') ..._buildEEWorkspace(),
+                if (userRole == 'dee') ..._buildDEEWorkspace(),
+                if (userRole == 'ae') ..._buildAEWorkspace(),
                 const SizedBox(height: AppSpacing.xxl),
               ]),
             ),
@@ -252,12 +248,49 @@ class _WorkerDashboardState extends State<WorkerDashboard> {
     );
   }
 
+  /// Build the tab children list based on role
+  List<Widget> _buildTabChildren(String userRole) {
+    final bool showHome = !RoleUtils.isEngineeringRole(userRole) && userRole != 'admin';
+    final bool showWorkspace = userRole != 'worker';
+    return [
+      if (showHome) _buildHomeTab(),
+      if (showWorkspace) _buildWorkspaceTab(),
+      _buildProfileTab(),
+    ];
+  }
+
+  /// Build the nav destinations based on role
+  List<NavigationDestination> _buildNavDestinations(String userRole) {
+    final bool showHome = !RoleUtils.isEngineeringRole(userRole) && userRole != 'admin';
+    final bool showWorkspace = userRole != 'worker';
+    return [
+      if (showHome)
+        const NavigationDestination(
+          icon: Icon(Icons.home_outlined),
+          selectedIcon: Icon(Icons.home, color: AppColors.primary),
+          label: 'Home',
+        ),
+      if (showWorkspace)
+        const NavigationDestination(
+          icon: Icon(Icons.grid_view_outlined),
+          selectedIcon: Icon(Icons.grid_view, color: AppColors.primary),
+          label: 'Workspace',
+        ),
+      const NavigationDestination(
+        icon: Icon(Icons.person_outline),
+        selectedIcon: Icon(Icons.person, color: AppColors.primary),
+        label: 'Profile',
+      ),
+    ];
+  }
+
   Widget _buildProfileTab() {
     final authProvider = Provider.of<AuthProvider>(context);
     final userName = _getUserName();
     final mobileNumber = authProvider.user?.mobileNumber ?? 'N/A';
     final userRole = RoleUtils.getUserRole();
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isEngineering = RoleUtils.isEngineeringRole(userRole);
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -280,6 +313,10 @@ class _WorkerDashboardState extends State<WorkerDashboard> {
             Text(userName, style: AppStyles.heading2),
             const SizedBox(height: AppSpacing.xs),
             Text(mobileNumber, style: AppStyles.bodyTextSecondary),
+            if (isEngineering && authProvider.user?.office != null) ...[
+              const SizedBox(height: 4),
+              Text(authProvider.user!.office!, style: AppStyles.bodyTextSecondary),
+            ],
             const SizedBox(height: AppSpacing.sm),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -288,9 +325,7 @@ class _WorkerDashboardState extends State<WorkerDashboard> {
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Text(
-                userRole == 'worker'
-                    ? 'CONTRACTOR'
-                    : userRole.replaceAll('_', ' ').toUpperCase(),
+                RoleUtils.getRoleDisplayLabel(userRole).toUpperCase(),
                 style: AppStyles.captionBold.copyWith(
                   color: Theme.of(context).colorScheme.onSecondaryContainer,
                 ),
@@ -323,6 +358,19 @@ class _WorkerDashboardState extends State<WorkerDashboard> {
                   if (userRole == 'worker')
                     const Divider(height: 1),
                   _buildSettingsTile(
+                    icon: Icons.lock_outline,
+                    title: 'Change Password',
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const ChangePasswordScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  const Divider(height: 1),
+                  _buildSettingsTile(
                     icon: Icons.logout,
                     title: 'Log Out',
                     textColor: AppColors.error,
@@ -345,8 +393,8 @@ class _WorkerDashboardState extends State<WorkerDashboard> {
       ]),
       const SizedBox(height: AppSpacing.lg),
       _buildWorkspaceSection('People & Sites', [
-        _buildWorkspaceTile(Icons.person_add_outlined, 'Add Worker to Site', () => _navigateTo(const admin_add_worker.AddWorkerToSiteScreen())),
-        _buildWorkspaceTile(Icons.groups_outlined, 'Workers in Sites', () => _navigateTo(const admin_workers.WorkersInMySitesScreen())),
+        _buildWorkspaceTile(Icons.person_add_outlined, 'Add Outsourced Personnel to Site', () => _navigateTo(const admin_add_worker.AddWorkerToSiteScreen())),
+        _buildWorkspaceTile(Icons.groups_outlined, 'Outsourced Personnel in Sites', () => _navigateTo(const admin_workers.WorkersInMySitesScreen())),
         _buildWorkspaceTile(Icons.location_city_outlined, 'Manage Sites', () => _navigateTo(const ManageSitesScreen())),
         _buildWorkspaceTile(Icons.manage_accounts_outlined, 'Assign Site Coordinator', () => _navigateTo(const AddSiteCoordinatorScreen())),
         _buildWorkspaceTile(Icons.upgrade_outlined, 'Promote Coordinator', () => _navigateTo(const PromoteSiteCoordinatorScreen())),
@@ -368,8 +416,8 @@ class _WorkerDashboardState extends State<WorkerDashboard> {
   List<Widget> _buildCoordinatorWorkspace() {
     return [
       _buildWorkspaceSection('People', [
-        _buildWorkspaceTile(Icons.person_add_outlined, 'Add Worker to Site', () => _navigateTo(const coordinator_add_worker.AddWorkerToSiteScreen())),
-        _buildWorkspaceTile(Icons.groups_outlined, 'Workers in My Sites', () => _navigateTo(const coordinator_workers.WorkersInMySitesScreen())),
+        _buildWorkspaceTile(Icons.person_add_outlined, 'Add Outsourced Personnel to Site', () => _navigateTo(const coordinator_add_worker.AddWorkerToSiteScreen())),
+        _buildWorkspaceTile(Icons.groups_outlined, 'Outsourced Personnel in My Sites', () => _navigateTo(const coordinator_workers.WorkersInMySitesScreen())),
       ]),
       const SizedBox(height: AppSpacing.lg),
       _buildWorkspaceSection('Attendance', [
@@ -389,6 +437,74 @@ class _WorkerDashboardState extends State<WorkerDashboard> {
     return [
       _buildWorkspaceSection('My Info', [
         _buildWorkspaceTile(Icons.business_outlined, 'My Site Assignment', () => _navigateTo(const WorkerSiteAssignmentScreen())),
+      ]),
+    ];
+  }
+
+  // ─── Engineering Hierarchy Workspaces ───
+
+  List<Widget> _buildSEWorkspace() {
+    return [
+      _buildWorkspaceSection('Oversight', [
+        _buildWorkspaceTile(Icons.analytics_outlined, 'Attendance Management', () => _navigateTo(const admin.AttendanceManagementScreen())),
+        _buildWorkspaceTile(Icons.history_outlined, 'All Attendance History', () => _navigateTo(const AttendanceHistoryScreen())),
+      ]),
+    ];
+  }
+
+  List<Widget> _buildEEWorkspace() {
+    return [
+      _buildWorkspaceSection('Sites', [
+        _buildWorkspaceTile(Icons.add_location_alt_outlined, 'Create Site', () => _navigateTo(const AddSiteScreen())),
+        _buildWorkspaceTile(Icons.location_city_outlined, 'Manage My Sites', () => _navigateTo(const ManageSitesScreen())),
+      ]),
+      const SizedBox(height: AppSpacing.lg),
+      _buildWorkspaceSection('People', [
+        _buildWorkspaceTile(Icons.engineering_outlined, 'Assign DEE to Site', () => _navigateTo(const AssignDeeToSiteScreen())),
+      ]),
+      const SizedBox(height: AppSpacing.lg),
+      _buildWorkspaceSection('Attendance', [
+        _buildWorkspaceTile(Icons.analytics_outlined, 'Attendance Management', () => _navigateTo(const admin.AttendanceManagementScreen())),
+        _buildWorkspaceTile(Icons.history_outlined, 'Attendance History', () => _navigateTo(const AttendanceHistoryScreen())),
+      ]),
+    ];
+  }
+
+  List<Widget> _buildDEEWorkspace() {
+    return [
+      _buildWorkspaceSection('Sites', [
+        _buildWorkspaceTile(Icons.location_city_outlined, 'My Assigned Sites', () => _navigateTo(const ManageSitesScreen())),
+      ]),
+      const SizedBox(height: AppSpacing.lg),
+      _buildWorkspaceSection('People', [
+        _buildWorkspaceTile(Icons.engineering_outlined, 'Assign AE to Site', () => _navigateTo(const AssignAeToSiteScreen())),
+        _buildWorkspaceTile(Icons.manage_accounts_outlined, 'Assign Site Coordinator', () => _navigateTo(const AddSiteCoordinatorScreen())),
+        _buildWorkspaceTile(Icons.upgrade_outlined, 'Promote Coordinator', () => _navigateTo(const PromoteSiteCoordinatorScreen())),
+        _buildWorkspaceTile(Icons.groups_outlined, 'Outsourced Personnel in My Sites', () => _navigateTo(const admin_workers.WorkersInMySitesScreen())),
+      ]),
+      const SizedBox(height: AppSpacing.lg),
+      _buildWorkspaceSection('Attendance', [
+        _buildWorkspaceTile(Icons.analytics_outlined, 'Attendance Management', () => _navigateTo(const admin.AttendanceManagementScreen())),
+        _buildWorkspaceTile(Icons.history_outlined, 'Attendance History', () => _navigateTo(const AttendanceHistoryScreen())),
+      ]),
+    ];
+  }
+
+  List<Widget> _buildAEWorkspace() {
+    return [
+      _buildWorkspaceSection('Sites', [
+        _buildWorkspaceTile(Icons.location_city_outlined, 'My Assigned Sites', () => _navigateTo(const ManageSitesScreen())),
+      ]),
+      const SizedBox(height: AppSpacing.lg),
+      _buildWorkspaceSection('People', [
+        _buildWorkspaceTile(Icons.person_add_outlined, 'Add Outsourced Personnel to Site', () => _navigateTo(const admin_add_worker.AddWorkerToSiteScreen())),
+        _buildWorkspaceTile(Icons.groups_outlined, 'Outsourced Personnel in My Sites', () => _navigateTo(const admin_workers.WorkersInMySitesScreen())),
+      ]),
+      const SizedBox(height: AppSpacing.lg),
+      _buildWorkspaceSection('Attendance', [
+        _buildWorkspaceTile(Icons.how_to_reg, 'Proxy Attendance', () => _navigateTo(const ProxyAttendanceScreen())),
+        _buildWorkspaceTile(Icons.analytics_outlined, 'Attendance Management', () => _navigateTo(const admin.AttendanceManagementScreen())),
+        _buildWorkspaceTile(Icons.history_outlined, 'Attendance History', () => _navigateTo(const AttendanceHistoryScreen())),
       ]),
     ];
   }
@@ -475,7 +591,7 @@ class _WorkerDashboardState extends State<WorkerDashboard> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Good morning,',
+          'Welcome,',
           style: AppStyles.bodyTextSecondary.copyWith(fontSize: 16),
         ),
         const SizedBox(height: 4),
@@ -568,7 +684,7 @@ class _WorkerDashboardState extends State<WorkerDashboard> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: priorityColor.withOpacity(0.1),
+                    color: priorityColor.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(Icons.campaign, color: priorityColor, size: 20),
@@ -676,7 +792,7 @@ class _HeroStatusCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: statusColor.withOpacity(0.1),
+                    color: statusColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Icon(statusIcon, color: statusColor, size: 28),

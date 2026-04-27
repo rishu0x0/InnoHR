@@ -45,6 +45,15 @@ class _FilteredAttendanceResultsScreenState
   
   final AttendanceService _attendanceService = AttendanceService();
 
+  /// Strips internal Exception/Error prefixes and returns a user-friendly message.
+  String _cleanError(dynamic error) {
+    String msg = error.toString();
+    msg = msg.replaceAll(RegExp(r'^Exception:\s*'), '');
+    msg = msg.replaceAll(RegExp(r'^Error:\s*'), '');
+    msg = msg.replaceAll(RegExp(r'^Exception:\s*Exception:\s*'), '');
+    return msg.trim();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -89,7 +98,7 @@ class _FilteredAttendanceResultsScreenState
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _errorMessage = e.toString();
+          _errorMessage = _cleanError(e);
         });
       }
     }
@@ -135,14 +144,14 @@ class _FilteredAttendanceResultsScreenState
         gradient: LinearGradient(
           colors: [
             AppColors.primary,
-            AppColors.primary.withOpacity(0.8),
+            AppColors.primary.withValues(alpha: 0.8),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.2),
+            color: Colors.grey.withValues(alpha: 0.2),
             spreadRadius: 1,
             blurRadius: 4,
             offset: const Offset(0, 2),
@@ -157,7 +166,7 @@ class _FilteredAttendanceResultsScreenState
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Icon(
@@ -180,7 +189,7 @@ class _FilteredAttendanceResultsScreenState
           const SizedBox(height: 12),
           _buildFilterChip(Icons.location_city, 'Site', widget.siteName),
           const SizedBox(height: 6),
-          _buildFilterChip(Icons.person, 'Worker', widget.workerName),
+          _buildFilterChip(Icons.person, 'Outsourced Personnel', widget.workerName),
           const SizedBox(height: 6),
           _buildFilterChip(
             Icons.date_range,
@@ -289,7 +298,7 @@ class _FilteredAttendanceResultsScreenState
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
+            color: color.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(icon, color: color, size: 20),
@@ -331,29 +340,42 @@ class _FilteredAttendanceResultsScreenState
 
     if (_errorMessage != null) {
       return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.error_outline,
-              size: 64,
-              color: Colors.red.shade300,
-            ),
-            const SizedBox(height: 16),
-            Text(
-              _errorMessage!,
-              style: TextStyle(
-                color: Colors.red.shade700,
-                fontSize: 16,
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.error_outline,
+                size: 64,
+                color: Colors.red.shade300,
               ),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: _loadFilteredAttendance,
-              child: const Text('Retry'),
-            ),
-          ],
+              const SizedBox(height: 16),
+              const Text(
+                'Unable to load attendance records',
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.bold,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                _errorMessage!,
+                style: TextStyle(
+                  color: Colors.grey.shade600,
+                  fontSize: 14,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 20),
+              ElevatedButton.icon(
+                onPressed: _loadFilteredAttendance,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Retry'),
+              ),
+            ],
+          ),
         ),
       );
     }
@@ -398,7 +420,7 @@ class _FilteredAttendanceResultsScreenState
           final attendance = _attendanceRecords[index];
           return AttendanceCard(
             attendance: attendance,
-            workerName: widget.workerId == 'all' ? 'Worker ${index + 1}' : null,
+            workerName: widget.workerId == 'all' ? 'Outsourced Personnel ${index + 1}' : null,
             onTap: () => _showAttendanceDetails(attendance),
           );
         },
@@ -413,7 +435,7 @@ class _FilteredAttendanceResultsScreenState
         color: AppColors.surface,
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.2),
+            color: Colors.grey.withValues(alpha: 0.2),
             spreadRadius: 1,
             blurRadius: 4,
             offset: const Offset(0, -2),
@@ -518,7 +540,7 @@ class _FilteredAttendanceResultsScreenState
       // Add headers
       sheetObject.appendRow([
         excel_pkg.TextCellValue('Date'),
-        excel_pkg.TextCellValue('Worker Name'),
+        excel_pkg.TextCellValue('Outsourced Personnel Name'),
         excel_pkg.TextCellValue('Site'),
         excel_pkg.TextCellValue('Punch In Time'),
         excel_pkg.TextCellValue('Punch Out Time'),
@@ -580,7 +602,7 @@ class _FilteredAttendanceResultsScreenState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error exporting to Excel: ${e.toString()}'),
+            content: Text('Failed to export Excel file. ${_cleanError(e)}'),
             backgroundColor: AppColors.error,
             duration: const Duration(seconds: 5),
           ),
@@ -659,7 +681,7 @@ class _FilteredAttendanceResultsScreenState
       // Add headers
       rows.add([
         'Date',
-        'Worker Name',
+        'Outsourced Personnel Name',
         'Site',
         'Punch In Time',
         'Punch Out Time',
@@ -721,7 +743,7 @@ class _FilteredAttendanceResultsScreenState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error exporting to CSV: ${e.toString()}'),
+            content: Text('Failed to export CSV file. ${_cleanError(e)}'),
             backgroundColor: AppColors.error,
             duration: const Duration(seconds: 5),
           ),

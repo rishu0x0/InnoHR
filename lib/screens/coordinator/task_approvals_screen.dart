@@ -56,7 +56,7 @@ class _TaskApprovalsScreenState extends State<TaskApprovalsScreen> with SingleTi
       'title': 'Concrete foundation work',
       'description': 'Lay concrete foundation for new structure',
       'workerName': 'John Doe',
-      'workerRole': 'Construction Worker',
+      'workerRole': 'Outsourced Personnel',
       'submittedDate': '2024-12-22',
       'reviewedDate': '2024-12-23',
       'priority': 'high',
@@ -68,7 +68,7 @@ class _TaskApprovalsScreenState extends State<TaskApprovalsScreen> with SingleTi
       'title': 'Install door frames',
       'description': 'Install wooden door frames in all rooms',
       'workerName': 'John Doe',
-      'workerRole': 'Construction Worker',
+      'workerRole': 'Outsourced Personnel',
       'submittedDate': '2024-12-21',
       'reviewedDate': '2024-12-22',
       'priority': 'medium',
@@ -177,7 +177,7 @@ class _TaskApprovalsScreenState extends State<TaskApprovalsScreen> with SingleTi
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(
-          color: priorityColor.withOpacity(0.3),
+          color: priorityColor.withValues(alpha: 0.3),
           width: 1,
         ),
       ),
@@ -203,7 +203,7 @@ class _TaskApprovalsScreenState extends State<TaskApprovalsScreen> with SingleTi
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: priorityColor.withOpacity(0.2),
+                      color: priorityColor.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
@@ -232,7 +232,7 @@ class _TaskApprovalsScreenState extends State<TaskApprovalsScreen> with SingleTi
                 children: [
                   CircleAvatar(
                     radius: 12,
-                    backgroundColor: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                    backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
                     child: Text(
                       task['workerName'].toString()[0].toUpperCase(),
                       style: TextStyle(
@@ -269,8 +269,8 @@ class _TaskApprovalsScreenState extends State<TaskApprovalsScreen> with SingleTi
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: status == 'approved'
-                            ? Colors.green.withOpacity(0.2)
-                            : Colors.red.withOpacity(0.2),
+                            ? Colors.green.withValues(alpha: 0.2)
+                            : Colors.red.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Row(
@@ -379,7 +379,7 @@ class _TaskApprovalsScreenState extends State<TaskApprovalsScreen> with SingleTi
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: _getPriorityColor(task['priority'] as String).withOpacity(0.2),
+                  color: _getPriorityColor(task['priority'] as String).withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
@@ -420,7 +420,7 @@ class _TaskApprovalsScreenState extends State<TaskApprovalsScreen> with SingleTi
                 children: [
                   CircleAvatar(
                     radius: 20,
-                    backgroundColor: Theme.of(context).colorScheme.primary.withOpacity(0.1),
+                    backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
                     child: Text(
                       task['workerName'].toString()[0].toUpperCase(),
                       style: TextStyle(

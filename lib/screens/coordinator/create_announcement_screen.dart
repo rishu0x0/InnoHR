@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/app_colors.dart';
 import '../../providers/auth_provider.dart';
@@ -172,7 +172,7 @@ class _CreateAnnouncementScreenState extends State<CreateAnnouncementScreen> {
         gradient: LinearGradient(
           colors: [
             AppColors.primary,
-            AppColors.primary.withOpacity(0.7),
+            AppColors.primary.withValues(alpha: 0.7),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -184,7 +184,7 @@ class _CreateAnnouncementScreenState extends State<CreateAnnouncementScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(
@@ -334,7 +334,7 @@ class _CreateAnnouncementScreenState extends State<CreateAnnouncementScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: isSelected ? color.withOpacity(0.2) : AppColors.surfaceVariant,
+          color: isSelected ? color.withValues(alpha: 0.2) : AppColors.surfaceVariant,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected ? color : AppColors.border,
@@ -531,7 +531,7 @@ class _CreateAnnouncementScreenState extends State<CreateAnnouncementScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: _getPriorityColor(_selectedPriority).withOpacity(0.1),
+                    color: _getPriorityColor(_selectedPriority).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
@@ -571,7 +571,7 @@ class _CreateAnnouncementScreenState extends State<CreateAnnouncementScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error creating announcement: ${e.toString()}'),
+            content: Text('Failed to create announcement. Please try again.'),
             backgroundColor: AppColors.error,
             action: SnackBarAction(
               label: 'Retry',
@@ -603,3 +603,4 @@ class _CreateAnnouncementScreenState extends State<CreateAnnouncementScreen> {
     }
   }
 }
+

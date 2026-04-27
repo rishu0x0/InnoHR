@@ -68,7 +68,7 @@ class CoordinatorControls extends StatelessWidget {
         _buildControlCard(
           context: context,
           icon: Icons.people,
-          title: 'Worker List',
+          title: 'Outsourced Personnel List',
           color: Colors.orange,
           onTap: () {
             Navigator.push(
@@ -115,8 +115,8 @@ class CoordinatorControls extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             gradient: LinearGradient(
               colors: [
-                color.withOpacity(0.1),
-                color.withOpacity(0.05),
+                color.withValues(alpha: 0.1),
+                color.withValues(alpha: 0.05),
               ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -128,7 +128,7 @@ class CoordinatorControls extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.2),
+                  color: color.withValues(alpha: 0.2),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(

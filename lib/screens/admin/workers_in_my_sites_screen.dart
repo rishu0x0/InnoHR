@@ -117,7 +117,7 @@ class _WorkersInMySitesScreenState extends State<WorkersInMySitesScreen> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error loading sites: ${e.toString()}'),
+            content: Text('Unable to load sites. ${_cleanError(e)}'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -166,7 +166,7 @@ class _WorkersInMySitesScreenState extends State<WorkersInMySitesScreen> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error loading workers: ${e.toString()}'),
+            content: Text('Unable to load workers. ${_cleanError(e)}'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -178,7 +178,7 @@ class _WorkersInMySitesScreenState extends State<WorkersInMySitesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(RoleUtils.getUserRole() == 'admin' ? 'All Site Users' : 'Workers in My Sites'),
+        title: Text(RoleUtils.getUserRole() == 'admin' ? 'All Site Users' : 'Outsourced Personnel in My Sites'),
         elevation: 0,
         actions: [
           IconButton(
@@ -196,7 +196,7 @@ class _WorkersInMySitesScreenState extends State<WorkersInMySitesScreen> {
           // Workers List
           Expanded(child: _buildWorkersList()),
 
-          // Add Worker Button
+          // Add Outsourced Personnel Button
           _buildAddWorkerButton(),
         ],
       ),
@@ -209,15 +209,15 @@ class _WorkersInMySitesScreenState extends State<WorkersInMySitesScreen> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            AppColors.primary.withOpacity(0.1),
-            AppColors.primary.withOpacity(0.05),
+            AppColors.primary.withValues(alpha: 0.1),
+            AppColors.primary.withValues(alpha: 0.05),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 4,
             offset: const Offset(0, 2),
@@ -266,7 +266,7 @@ class _WorkersInMySitesScreenState extends State<WorkersInMySitesScreen> {
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withOpacity(0.1),
+                          color: AppColors.primary.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: const Icon(
@@ -321,7 +321,7 @@ class _WorkersInMySitesScreenState extends State<WorkersInMySitesScreen> {
         icon: Icons.people_outline,
         title: 'No workers found',
         message: 'No workers are assigned to this site yet.',
-        actionLabel: 'Add Worker',
+        actionLabel: 'Add Outsourced Personnel',
         onAction: _navigateToAddWorker,
       );
     }
@@ -353,7 +353,7 @@ class _WorkersInMySitesScreenState extends State<WorkersInMySitesScreen> {
             // Profile Placeholder
             CircleAvatar(
               radius: 32,
-              backgroundColor: AppColors.primary.withOpacity(0.1),
+              backgroundColor: AppColors.primary.withValues(alpha: 0.1),
               child: Text(
                 _getInitials(worker['name'] as String),
                 style: const TextStyle(
@@ -403,8 +403,8 @@ class _WorkersInMySitesScreenState extends State<WorkersInMySitesScreen> {
                     ),
                     decoration: BoxDecoration(
                       color: worker['role'] == 'site_coordinator' 
-                          ? AppColors.primary.withOpacity(0.1)
-                          : AppColors.success.withOpacity(0.1),
+                          ? AppColors.primary.withValues(alpha: 0.1)
+                          : AppColors.success.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
@@ -440,7 +440,7 @@ class _WorkersInMySitesScreenState extends State<WorkersInMySitesScreen> {
         color: AppColors.surface,
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.2),
+            color: Colors.grey.withValues(alpha: 0.2),
             spreadRadius: 1,
             blurRadius: 4,
             offset: const Offset(0, -2),
@@ -448,7 +448,7 @@ class _WorkersInMySitesScreenState extends State<WorkersInMySitesScreen> {
         ],
       ),
       child: CustomButton(
-        text: 'Add Worker to Site',
+        text: 'Add Outsourced Personnel to Site',
         onPressed: _navigateToAddWorker,
         icon: Icons.person_add,
       ),
@@ -478,6 +478,8 @@ class _WorkersInMySitesScreenState extends State<WorkersInMySitesScreen> {
 
   void _showWorkerActions(Map<String, dynamic> worker) {
     final isAdmin = RoleUtils.getUserRole() == 'admin';
+    final isDee = RoleUtils.getUserRole() == 'dee';
+    final canManageRoles = isAdmin || isDee;
     final workerRole = worker['role'] as String? ?? 'worker';
 
     showModalBottomSheet(
@@ -527,7 +529,7 @@ class _WorkersInMySitesScreenState extends State<WorkersInMySitesScreen> {
               },
             ),
             // Task 1: Promote/Demote options (Admin only)
-            if (isAdmin && workerRole == 'worker')
+            if (canManageRoles && workerRole == 'worker')
               ListTile(
                 leading: const Icon(Icons.upgrade, color: AppColors.success),
                 title: const Text('Promote to Site Coordinator'),
@@ -537,7 +539,7 @@ class _WorkersInMySitesScreenState extends State<WorkersInMySitesScreen> {
                   _confirmPromoteWorker(worker);
                 },
               ),
-            if (isAdmin && workerRole == 'site_coordinator')
+            if (canManageRoles && workerRole == 'site_coordinator')
               ListTile(
                 leading: const Icon(Icons.arrow_downward, color: AppColors.warning),
                 title: const Text('Demote to Worker'),
@@ -710,7 +712,7 @@ class _WorkersInMySitesScreenState extends State<WorkersInMySitesScreen> {
         title: Row(
           children: [
             CircleAvatar(
-              backgroundColor: AppColors.primary.withOpacity(0.1),
+              backgroundColor: AppColors.primary.withValues(alpha: 0.1),
               child: Text(
                 _getInitials(worker['name'] as String),
                 style: const TextStyle(

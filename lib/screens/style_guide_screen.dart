@@ -172,7 +172,7 @@ class EnterpriseStyleGuideScreen extends StatelessWidget {
         // Actionable List Item
         Card(
           elevation: 0,
-          color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.5),
+          color: Theme.of(context).colorScheme.surfaceVariant.withValues(alpha: 0.5),
           child: ListTile(
             leading: const CircleAvatar(child: Text('JD')),
             title: const Text('John Doe'),
@@ -203,9 +203,9 @@ class EnterpriseStyleGuideScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.1),
+        color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: color.withOpacity(0.5)),
+        border: Border.all(color: color.withValues(alpha: 0.5)),
       ),
       child: Text(
         label.toUpperCase(),

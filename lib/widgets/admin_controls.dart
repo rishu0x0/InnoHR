@@ -68,7 +68,7 @@ class AdminControls extends StatelessWidget {
         _buildControlCard(
           context: context,
           icon: Icons.person_add_alt_1,
-          title: 'Add Worker to Site',
+          title: 'Add Outsourced Personnel to Site',
           color: Colors.deepOrange,
           onTap: () {
             Navigator.push(
@@ -96,7 +96,7 @@ class AdminControls extends StatelessWidget {
         _buildControlCard(
           context: context,
           icon: Icons.people,
-          title: 'Workers in Sites',
+          title: 'Outsourced Personnel in Sites',
           color: Colors.purple,
           onTap: () {
             Navigator.push(
@@ -132,8 +132,8 @@ class AdminControls extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             gradient: LinearGradient(
               colors: [
-                color.withOpacity(0.1),
-                color.withOpacity(0.05),
+                color.withValues(alpha: 0.1),
+                color.withValues(alpha: 0.05),
               ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -145,7 +145,7 @@ class AdminControls extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.2),
+                  color: color.withValues(alpha: 0.2),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(

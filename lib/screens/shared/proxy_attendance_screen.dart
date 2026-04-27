@@ -127,9 +127,9 @@ class _ProxyAttendanceScreenState extends State<ProxyAttendanceScreen> {
                 padding: const EdgeInsets.all(12),
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
-                  color: AppColors.error.withOpacity(0.1),
+                  color: AppColors.error.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: AppColors.error.withOpacity(0.3)),
+                  border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
                 ),
                 child: Text(
                   _errorMessage!,
@@ -172,7 +172,7 @@ class _ProxyAttendanceScreenState extends State<ProxyAttendanceScreen> {
             // Workers List
             if (_selectedSiteId != null) ...[
               const Text(
-                'Select Worker to Proxy',
+                'Select Outsourced Personnel to Proxy',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 12),

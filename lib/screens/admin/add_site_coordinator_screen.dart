@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/app_colors.dart';
 import '../../providers/auth_provider.dart';
@@ -81,7 +81,7 @@ class _AddSiteCoordinatorScreenState extends State<AddSiteCoordinatorScreen> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error loading sites: ${e.toString()}'),
+            content: Text('Unable to load sites. Please try again.'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -129,7 +129,7 @@ class _AddSiteCoordinatorScreenState extends State<AddSiteCoordinatorScreen> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error loading coordinators: ${e.toString()}'),
+            content: Text('Unable to load coordinators. Please try again.'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -188,7 +188,7 @@ class _AddSiteCoordinatorScreenState extends State<AddSiteCoordinatorScreen> {
         gradient: LinearGradient(
           colors: [
             AppColors.primary,
-            AppColors.primary.withOpacity(0.7),
+            AppColors.primary.withValues(alpha: 0.7),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -200,7 +200,7 @@ class _AddSiteCoordinatorScreenState extends State<AddSiteCoordinatorScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(
@@ -446,7 +446,7 @@ class _AddSiteCoordinatorScreenState extends State<AddSiteCoordinatorScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.success.withOpacity(0.1),
+                    color: AppColors.success.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
@@ -488,7 +488,7 @@ class _AddSiteCoordinatorScreenState extends State<AddSiteCoordinatorScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error assigning coordinator: ${e.toString()}'),
+            content: Text('Failed to assign coordinator. Please try again.'),
             backgroundColor: AppColors.error,
             action: SnackBarAction(
               label: 'Retry',
@@ -507,3 +507,4 @@ class _AddSiteCoordinatorScreenState extends State<AddSiteCoordinatorScreen> {
     }
   }
 }
+

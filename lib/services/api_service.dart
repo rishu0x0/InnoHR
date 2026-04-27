@@ -4,17 +4,56 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import '../utils/constants.dart';
 
+/// Custom exception for API errors with error code support
+class ApiException implements Exception {
+  final String message;
+  final String? code;
+  final int statusCode;
+
+  const ApiException({
+    required this.message,
+    this.code,
+    required this.statusCode,
+  });
+
+  @override
+  String toString() => message;
+}
+
 // API service for HTTP requests
 class ApiService {
   static final ApiService _instance = ApiService._internal();
   factory ApiService() => _instance;
-  ApiService._internal();
+  ApiService._internal() {
+    // Initialize HTTP client with custom socket config
+    _initializeHttpClient();
+  }
 
+  late http.Client _httpClient;
   String? _token;
+  void Function()? _onDeviceInactive;
+
+  // Initialize HTTP client with proper connection handling
+  void _initializeHttpClient() {
+    _httpClient = http.Client();
+  }
+
+  // Clear HTTP connection cache - call this when network issues occur
+  void clearConnectionCache() {
+    print('🔄 Clearing HTTP connection cache...');
+    _httpClient.close();
+    _initializeHttpClient();
+    print('✅ HTTP connection cache cleared');
+  }
 
   // Set authentication token
   void setToken(String? token) {
     _token = token;
+  }
+
+  // Register callback for device inactive (session invalidated on other device)
+  void setDeviceInactiveCallback(void Function() callback) {
+    _onDeviceInactive = callback;
   }
 
   // Get base URL
@@ -40,12 +79,13 @@ class ApiService {
       final url = Uri.parse('$baseUrl$endpoint');
       print('API GET Request: $url'); // Debug log
       
-      final response = await http.get(
+      final response = await _httpClient.get(
         url,
         headers: _headers,
       ).timeout(
         const Duration(seconds: 30),
         onTimeout: () {
+          clearConnectionCache();
           throw Exception('Request timeout. Please check your internet connection.');
         },
       );
@@ -54,11 +94,13 @@ class ApiService {
       return _handleResponse(response);
     } on http.ClientException catch (e) {
       print('Network Error: $e'); // Debug log
+      clearConnectionCache();
       throw Exception('Cannot connect to server. Please check:\n1. Backend server is running\n2. Your device and computer are on the same network\n3. IP address is correct: $baseUrl');
     } catch (e) {
       print('Error: $e'); // Debug log
       if (e.toString().contains('Failed host lookup') || 
           e.toString().contains('Network is unreachable')) {
+        clearConnectionCache();
         throw Exception('Cannot reach server at $baseUrl\nPlease check your network connection.');
       }
       throw Exception('Network error: $e');
@@ -75,13 +117,14 @@ class ApiService {
       print('API POST Request: $url'); // Debug log
       print('API POST Body: $body'); // Debug log
       
-      final response = await http.post(
+      final response = await _httpClient.post(
         url,
         headers: _headers,
         body: jsonEncode(body),
       ).timeout(
         const Duration(seconds: 30),
         onTimeout: () {
+          clearConnectionCache();
           throw Exception('Request timeout. Please check your internet connection.');
         },
       );
@@ -91,11 +134,13 @@ class ApiService {
       return _handleResponse(response);
     } on http.ClientException catch (e) {
       print('Network Error: $e'); // Debug log
+      clearConnectionCache();
       throw Exception('Cannot connect to server. Please check:\n1. Backend server is running\n2. Your device and computer are on the same network\n3. IP address is correct: $baseUrl');
     } catch (e) {
       print('Error: $e'); // Debug log
       if (e.toString().contains('Failed host lookup') || 
           e.toString().contains('Network is unreachable')) {
+        clearConnectionCache();
         throw Exception('Cannot reach server at $baseUrl\nPlease check your network connection.');
       }
       throw Exception('Network error: $e');
@@ -111,13 +156,14 @@ class ApiService {
       final url = Uri.parse('$baseUrl$endpoint');
       print('API PATCH Request: $url'); // Debug log
       
-      final response = await http.patch(
+      final response = await _httpClient.patch(
         url,
         headers: _headers,
         body: jsonEncode(body),
       ).timeout(
         const Duration(seconds: 30),
         onTimeout: () {
+          clearConnectionCache();
           throw Exception('Request timeout. Please check your internet connection.');
         },
       );
@@ -126,11 +172,13 @@ class ApiService {
       return _handleResponse(response);
     } on http.ClientException catch (e) {
       print('Network Error: $e'); // Debug log
+      clearConnectionCache();
       throw Exception('Cannot connect to server. Please check:\\n1. Backend server is running\\n2. Your device and computer are on the same network\\n3. IP address is correct: $baseUrl');
     } catch (e) {
       print('Error: $e'); // Debug log
       if (e.toString().contains('Failed host lookup') || 
           e.toString().contains('Network is unreachable')) {
+        clearConnectionCache();
         throw Exception('Cannot reach server at $baseUrl\\nPlease check your network connection.');
       }
       throw Exception('Network error: $e');
@@ -143,12 +191,13 @@ class ApiService {
       final url = Uri.parse('$baseUrl$endpoint');
       print('API DELETE Request: $url'); // Debug log
       
-      final response = await http.delete(
+      final response = await _httpClient.delete(
         url,
         headers: _headers,
       ).timeout(
         const Duration(seconds: 30),
         onTimeout: () {
+          clearConnectionCache();
           throw Exception('Request timeout. Please check your internet connection.');
         },
       );
@@ -157,11 +206,13 @@ class ApiService {
       return _handleResponse(response);
     } on http.ClientException catch (e) {
       print('Network Error: $e'); // Debug log
+      clearConnectionCache();
       throw Exception('Cannot connect to server. Please check:\n1. Backend server is running\n2. Your device and computer are on the same network\n3. IP address is correct: $baseUrl');
     } catch (e) {
       print('Error: $e'); // Debug log
       if (e.toString().contains('Failed host lookup') || 
           e.toString().contains('Network is unreachable')) {
+        clearConnectionCache();
         throw Exception('Cannot reach server at $baseUrl\nPlease check your network connection.');
       }
       throw Exception('Network error: $e');
@@ -230,6 +281,7 @@ class ApiService {
       final streamedResponse = await request.send().timeout(
         const Duration(seconds: 60),
         onTimeout: () {
+          clearConnectionCache();
           throw Exception('Request timeout. Please check your internet connection.');
         },
       );
@@ -242,11 +294,13 @@ class ApiService {
       return _handleResponse(response);
     } on http.ClientException catch (e) {
       print('Network Error: $e'); // Debug log
+      clearConnectionCache();
       throw Exception('Cannot connect to server. Please check:\n1. Backend server is running\n2. Your device and computer are on the same network\n3. IP address is correct: $baseUrl');
     } catch (e) {
       print('Error: $e'); // Debug log
       if (e.toString().contains('Failed host lookup') || 
           e.toString().contains('Network is unreachable')) {
+        clearConnectionCache();
         throw Exception('Cannot reach server at $baseUrl\nPlease check your network connection.');
       }
       throw Exception('Network error: $e');
@@ -256,7 +310,7 @@ class ApiService {
   // Handle HTTP response
   Map<String, dynamic> _handleResponse(http.Response response) {
     final statusCode = response.statusCode;
-    
+
     try {
       final responseBody = jsonDecode(response.body) as Map<String, dynamic>;
 
@@ -265,12 +319,26 @@ class ApiService {
       } else {
         final errorMessage = responseBody['message'] as String? ??
             'An error occurred. Please try again.';
-        throw Exception(errorMessage);
+        final errorCode = responseBody['error_code'] as String?;
+
+        // Trigger callback for device inactive errors
+        if (statusCode == 401 && errorCode == 'DEVICE_INACTIVE') {
+          _onDeviceInactive?.call();
+        }
+
+        throw ApiException(
+          message: errorMessage,
+          code: errorCode,
+          statusCode: statusCode,
+        );
       }
     } catch (e) {
-      // If JSON parsing fails, return a generic error
+      // If JSON parsing fails, throw ApiException
       if (e is FormatException) {
-        throw Exception('Invalid response from server. Status: $statusCode');
+        throw ApiException(
+          message: 'Invalid response from server. Status: $statusCode',
+          statusCode: statusCode,
+        );
       }
       rethrow;
     }

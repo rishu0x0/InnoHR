@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:geolocator/geolocator.dart';
 import '../../core/app_colors.dart';
@@ -279,7 +279,7 @@ class _AddSiteScreenState extends State<AddSiteScreen> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Location error: ${e.toString()}'),
+            content: Text('Location unavailable. Please check permissions.'),
             backgroundColor: AppColors.error,
             duration: const Duration(seconds: 4),
           ),
@@ -295,7 +295,7 @@ class _AddSiteScreenState extends State<AddSiteScreen> {
         gradient: LinearGradient(
           colors: [
             AppColors.primary,
-            AppColors.primary.withOpacity(0.7),
+            AppColors.primary.withValues(alpha: 0.7),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -307,7 +307,7 @@ class _AddSiteScreenState extends State<AddSiteScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(
@@ -429,7 +429,7 @@ class _AddSiteScreenState extends State<AddSiteScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.success.withOpacity(0.1),
+                    color: AppColors.success.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
@@ -473,7 +473,7 @@ class _AddSiteScreenState extends State<AddSiteScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error creating site: ${e.toString()}'),
+            content: Text('Failed to create site. Please try again.'),
             backgroundColor: AppColors.error,
             action: SnackBarAction(
               label: 'Retry',
@@ -492,3 +492,4 @@ class _AddSiteScreenState extends State<AddSiteScreen> {
     }
   }
 }
+

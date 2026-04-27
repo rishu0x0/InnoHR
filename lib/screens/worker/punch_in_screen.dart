@@ -474,7 +474,7 @@ class _PunchInScreenState extends State<PunchInScreen> {
             child: Container(
               decoration: BoxDecoration(
                 border: Border.all(
-                  color: Colors.white.withOpacity(0.5),
+                  color: Colors.white.withValues(alpha: 0.5),
                   width: 2,
                 ),
                 borderRadius: BorderRadius.circular(16),
@@ -489,7 +489,7 @@ class _PunchInScreenState extends State<PunchInScreen> {
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.7),
+                color: Colors.black.withValues(alpha: 0.7),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: const Text(
@@ -522,7 +522,7 @@ class _PunchInScreenState extends State<PunchInScreen> {
           Positioned.fill(
             child: Container(
               decoration: BoxDecoration(
-                color: Colors.green.withOpacity(0.2),
+                color: Colors.green.withValues(alpha: 0.2),
                 border: Border.all(
                   color: Colors.green,
                   width: 3,

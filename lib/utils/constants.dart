@@ -1,20 +1,31 @@
 // App constants
 class Constants {
   // API Base URL - Update this with your backend URL
- // static const String baseUrl = 'http://80.225.250.188:3000';
-  // static const String baseUrl = 'http://192.168.1.6:3000';
-  static const String baseUrl = 'http://192.168.1.23:3000';
+  
+   static const String baseUrl = 'http://192.168.0.100:3000';
+  // static const String baseUrl = 'http://80.225.250.188:3000';
+  // static const String baseUrl = 'http://192.168.1.20:3000';
+  // static const String baseUrl = 'http://192.168.1.3:3000';
   // For Android emulator, use: 'http://10.73.221.205:3000'
   // For iOS simulator, use: 'http://localhost:3000'
   // For physical device, use your computer's IP: 'http://192.168.x.x:3000'
 
   // API Endpoints
+  
   static const String loginEndpoint = '/auth/login';
   static const String registerEndpoint = '/auth/register';
+  static const String registerOfficialEndpoint = '/auth/register-official';
   static const String refreshEndpoint = '/auth/refresh';
-  static const String sendOtpEndpoint = '/auth/send-otp';
-  static const String verifyOtpEndpoint = '/auth/verify-otp';
+  static const String sendAadhaarOtpEndpoint = '/auth/send-aadhaar-otp';
+  static const String verifyAadhaarOtpEndpoint = '/auth/verify-aadhaar-otp';
+  static const String sendMobileOtpEndpoint = '/auth/send-mobile-otp';
+  static const String verifyMobileOtpEndpoint = '/auth/verify-mobile-otp';
   static const String getMeEndpoint = '/auth/me';
+  static const String verifyLoginOtpEndpoint = '/auth/verify-login-otp';
+  static const String forgotPasswordEndpoint = '/auth/forgot-password';
+  static const String resetPasswordEndpoint = '/auth/reset-password';
+  static const String changePasswordEndpoint = '/auth/change-password';
+  static const String forceLoginEndpoint = '/auth/force-login';
   static const String punchInEndpoint = '/attendance/punch-in';
   static const String punchOutEndpoint = '/attendance/punch-out';
   static const String attendanceMeEndpoint = '/attendance/me';
@@ -51,5 +62,19 @@ class Constants {
     'worker',
     'site_coordinator',
     'admin',
+    'se',
+    'ee',
+    'dee',
+    'ae',
   ];
+
+  // Engineering designation labels for display
+  static const Map<String, String> designationLabels = {
+    'se': 'Superintending Engineer',
+    'ee': 'Execution Engineer',
+    'dee': 'Deputy Execution Engineer',
+    'ae': 'Assistant Engineer',
+  };
+
+  static const List<String> engineeringDesignations = ['se', 'ee', 'dee', 'ae'];
 }

@@ -55,12 +55,12 @@ class AppColors {
   // Reusable Subtle Shadow (Eliminating harsh borders)
   static final subtleShadow = [
     BoxShadow(
-      color: const Color(0xFF0F172A).withOpacity(0.04), // 4% Slate 900
+      color: const Color(0xFF0F172A).withValues(alpha: 0.04), // 4% Slate 900
       blurRadius: 16,
       offset: const Offset(0, 4),
     ),
     BoxShadow(
-      color: const Color(0xFF0F172A).withOpacity(0.02),
+      color: const Color(0xFF0F172A).withValues(alpha: 0.02),
       blurRadius: 4,
       offset: const Offset(0, 2),
     ),
@@ -68,12 +68,12 @@ class AppColors {
 
   static final elevatedShadow = [
     BoxShadow(
-      color: const Color(0xFF0F172A).withOpacity(0.08),
+      color: const Color(0xFF0F172A).withValues(alpha: 0.08),
       blurRadius: 24,
       offset: const Offset(0, 8),
     ),
     BoxShadow(
-      color: const Color(0xFF0F172A).withOpacity(0.04),
+      color: const Color(0xFF0F172A).withValues(alpha: 0.04),
       blurRadius: 8,
       offset: const Offset(0, 4),
     ),
@@ -113,17 +113,23 @@ class AppColors {
 
   static final subtleShadowDark = [
     BoxShadow(
-      color: Colors.black.withOpacity(0.3),
+      color: Colors.black.withValues(alpha: 0.3),
       blurRadius: 16,
       offset: const Offset(0, 4),
     ),
   ];
 
+  // Status Colors
+  static const statusActive = success; // Emerald 600
+  static const statusPending = warning; // Amber 600
+  static const statusRejected = error; // Crimson 600
+  static const statusInactive = Color(0xFF94A3B8); // Slate 400
+
   // Direct access mappings
   static const textPrimary = onSurface;
   static const textSecondary = onSurfaceVariant;
   static const textOnPrimary = onPrimary;
-  
+
   static const border = outlineVariant;
   static const divider = outlineVariant;
 }

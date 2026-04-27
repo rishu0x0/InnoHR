@@ -1,4 +1,5 @@
 import '../utils/constants.dart';
+import '../utils/role_utils.dart';
 import '../services/api_service.dart';
 
 // Sites service
@@ -31,16 +32,23 @@ class SitesService {
     }
   }
 
-  /// Get all sites (admin only)
-  /// Returns list of all sites
+  /// Get all sites.
+  /// For admin/se: calls /sites/all.
+  /// For other roles (ee, dee, ae): calls /sites/my which returns role-appropriate sites.
   Future<Map<String, dynamic>> getAllSites({
     required String token,
   }) async {
     try {
       _apiService.setToken(token);
-      final response = await _apiService.get(
-        '/sites/all',
-      );
+
+      // Use the role-aware /sites/my endpoint for non-admin/non-SE roles
+      // since /sites/all is restricted to admin and SE only.
+      final userRole = _getRoleFromStorage();
+      final endpoint = (userRole == 'admin' || userRole == 'se')
+          ? '/sites/all'
+          : Constants.sitesMyEndpoint;
+
+      final response = await _apiService.get(endpoint);
 
       if (response['success'] == true) {
         return {
@@ -54,6 +62,15 @@ class SitesService {
       }
     } catch (e) {
       throw Exception(e.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
+  /// Helper to get current user role from cache
+  String _getRoleFromStorage() {
+    try {
+      return RoleUtils.getUserRole();
+    } catch (_) {
+      return 'worker';
     }
   }
 
@@ -330,4 +347,135 @@ class SitesService {
       throw Exception(e.toString().replaceFirst('Exception: ', ''));
     }
   }
+
+  // ─── DEE Assignment (EE only) ───
+
+  /// Get DEEs available for assignment to a site
+  Future<Map<String, dynamic>> getUnassignedDees({
+    required String token,
+    String? siteId,
+  }) async {
+    try {
+      _apiService.setToken(token);
+      final query = siteId != null ? '?siteId=$siteId' : '';
+      final response = await _apiService.get('/users/unassigned-dees$query');
+
+      if (response['success'] == true) {
+        return {'success': true, 'data': response['data']};
+      } else {
+        throw Exception(response['message'] as String? ?? 'Failed to fetch DEEs');
+      }
+    } catch (e) {
+      throw Exception(e.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
+  /// Assign a DEE to a site (EE only)
+  Future<Map<String, dynamic>> assignDeeToSite({
+    required String token,
+    required String siteId,
+    required String deeId,
+  }) async {
+    try {
+      _apiService.setToken(token);
+      final response = await _apiService.post(
+        '/sites/$siteId/assign-dee',
+        {'deeId': deeId},
+      );
+
+      if (response['success'] == true) {
+        return {'success': true, 'data': response['data']};
+      } else {
+        throw Exception(response['message'] as String? ?? 'Failed to assign DEE');
+      }
+    } catch (e) {
+      throw Exception(e.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
+  /// Remove a DEE from a site (EE only)
+  Future<Map<String, dynamic>> removeDeeFromSite({
+    required String token,
+    required String siteId,
+    required String deeId,
+  }) async {
+    try {
+      _apiService.setToken(token);
+      final response = await _apiService.delete('/sites/$siteId/dee/$deeId');
+
+      if (response['success'] == true) {
+        return {'success': true, 'data': response['data']};
+      } else {
+        throw Exception(response['message'] as String? ?? 'Failed to remove DEE');
+      }
+    } catch (e) {
+      throw Exception(e.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
+  // ─── AE Assignment (DEE only) ───
+
+  /// Get AEs available for assignment to a site
+  Future<Map<String, dynamic>> getUnassignedAes({
+    required String token,
+    String? siteId,
+  }) async {
+    try {
+      _apiService.setToken(token);
+      final query = siteId != null ? '?siteId=$siteId' : '';
+      final response = await _apiService.get('/users/unassigned-aes$query');
+
+      if (response['success'] == true) {
+        return {'success': true, 'data': response['data']};
+      } else {
+        throw Exception(response['message'] as String? ?? 'Failed to fetch AEs');
+      }
+    } catch (e) {
+      throw Exception(e.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
+  /// Assign an AE to a site (DEE only)
+  Future<Map<String, dynamic>> assignAeToSite({
+    required String token,
+    required String siteId,
+    required String aeId,
+  }) async {
+    try {
+      _apiService.setToken(token);
+      final response = await _apiService.post(
+        '/sites/$siteId/assign-ae',
+        {'aeId': aeId},
+      );
+
+      if (response['success'] == true) {
+        return {'success': true, 'data': response['data']};
+      } else {
+        throw Exception(response['message'] as String? ?? 'Failed to assign AE');
+      }
+    } catch (e) {
+      throw Exception(e.toString().replaceFirst('Exception: ', ''));
+    }
+  }
+
+  /// Remove an AE from a site (DEE only)
+  Future<Map<String, dynamic>> removeAeFromSite({
+    required String token,
+    required String siteId,
+    required String aeId,
+  }) async {
+    try {
+      _apiService.setToken(token);
+      final response = await _apiService.delete('/sites/$siteId/ae/$aeId');
+
+      if (response['success'] == true) {
+        return {'success': true, 'data': response['data']};
+      } else {
+        throw Exception(response['message'] as String? ?? 'Failed to remove AE');
+      }
+    } catch (e) {
+      throw Exception(e.toString().replaceFirst('Exception: ', ''));
+    }
+  }
 }
+

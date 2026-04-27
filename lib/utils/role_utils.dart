@@ -52,5 +52,50 @@ class RoleUtils {
     final role = await _getStoredRole();
     return role == 'admin';
   }
-}
 
+  // ─── Engineering hierarchy role checks ───
+
+  static Future<bool> isSE() async {
+    final role = await _getStoredRole();
+    return role == 'se';
+  }
+
+  static Future<bool> isEE() async {
+    final role = await _getStoredRole();
+    return role == 'ee';
+  }
+
+  static Future<bool> isDEE() async {
+    final role = await _getStoredRole();
+    return role == 'dee';
+  }
+
+  static Future<bool> isAE() async {
+    final role = await _getStoredRole();
+    return role == 'ae';
+  }
+
+  /// Check if the user has any engineering role
+  static bool isEngineeringRole([String? role]) {
+    final r = role ?? _cachedRole ?? 'worker';
+    return Constants.engineeringDesignations.contains(r);
+  }
+
+  /// Get display label for a role
+  static String getRoleDisplayLabel([String? role]) {
+    final r = role ?? _cachedRole ?? 'worker';
+    if (Constants.designationLabels.containsKey(r)) {
+      return Constants.designationLabels[r]!;
+    }
+    switch (r) {
+      case 'worker':
+        return 'Contractor';
+      case 'site_coordinator':
+        return 'Site Coordinator';
+      case 'admin':
+        return 'Administrator';
+      default:
+        return r.toUpperCase();
+    }
+  }
+}

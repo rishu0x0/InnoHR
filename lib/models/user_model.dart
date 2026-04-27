@@ -5,6 +5,8 @@ class UserModel {
   final String countryCode;
   final String? fullName;
   final String? role;
+  final String? designation;
+  final String? office;
   final bool isMobileVerified;
   final String? profileImageUrl;
   final DateTime createdAt;
@@ -16,6 +18,8 @@ class UserModel {
     required this.countryCode,
     this.fullName,
     this.role,
+    this.designation,
+    this.office,
     required this.isMobileVerified,
     this.profileImageUrl,
     required this.createdAt,
@@ -30,6 +34,8 @@ class UserModel {
       countryCode: json['country_code'] as String,
       fullName: json['full_name'] as String?,
       role: json['role'] as String?,
+      designation: json['designation'] as String?,
+      office: json['office'] as String?,
       isMobileVerified: json['is_mobile_verified'] as bool? ?? false,
       profileImageUrl: json['profile_image_url'] as String?,
       createdAt: DateTime.parse(json['created_at'] as String),
@@ -47,6 +53,8 @@ class UserModel {
       'country_code': countryCode,
       'full_name': fullName,
       'role': role,
+      'designation': designation,
+      'office': office,
       'is_mobile_verified': isMobileVerified,
       'profile_image_url': profileImageUrl,
       'created_at': createdAt.toIso8601String(),
@@ -61,6 +69,8 @@ class UserModel {
     String? countryCode,
     String? fullName,
     String? role,
+    String? designation,
+    String? office,
     bool? isMobileVerified,
     String? profileImageUrl,
     DateTime? createdAt,
@@ -72,6 +82,8 @@ class UserModel {
       countryCode: countryCode ?? this.countryCode,
       fullName: fullName ?? this.fullName,
       role: role ?? this.role,
+      designation: designation ?? this.designation,
+      office: office ?? this.office,
       isMobileVerified: isMobileVerified ?? this.isMobileVerified,
       profileImageUrl: profileImageUrl ?? this.profileImageUrl,
       createdAt: createdAt ?? this.createdAt,

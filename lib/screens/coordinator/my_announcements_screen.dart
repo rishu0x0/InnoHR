@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/app_colors.dart';
 import '../../models/announcement_model.dart';
@@ -79,7 +79,7 @@ class _MyAnnouncementsScreenState extends State<MyAnnouncementsScreen> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error loading sites: ${e.toString()}'),
+            content: Text('Unable to load sites. Please try again.'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -123,11 +123,11 @@ class _MyAnnouncementsScreenState extends State<MyAnnouncementsScreen> {
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _errorMessage = e.toString();
+          _errorMessage = e.toString().replaceAll(RegExp(r'Exception:\s*'), '').replaceAll(RegExp(r'Error:\s*'), '').trim();
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error loading announcements: ${e.toString()}'),
+            content: Text('Unable to load announcements. Please try again.'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -182,7 +182,7 @@ class _MyAnnouncementsScreenState extends State<MyAnnouncementsScreen> {
         color: AppColors.surface,
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Colors.grey.withValues(alpha: 0.1),
             spreadRadius: 1,
             blurRadius: 4,
             offset: const Offset(0, 2),
@@ -340,7 +340,7 @@ class _MyAnnouncementsScreenState extends State<MyAnnouncementsScreen> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
         side: BorderSide(
-          color: priorityColor.withOpacity(0.3),
+          color: priorityColor.withValues(alpha: 0.3),
           width: 2,
         ),
       ),
@@ -357,7 +357,7 @@ class _MyAnnouncementsScreenState extends State<MyAnnouncementsScreen> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: priorityColor.withOpacity(0.1),
+                    color: priorityColor.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(
@@ -393,7 +393,7 @@ class _MyAnnouncementsScreenState extends State<MyAnnouncementsScreen> {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: priorityColor.withOpacity(0.2),
+                              color: priorityColor.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
@@ -415,7 +415,7 @@ class _MyAnnouncementsScreenState extends State<MyAnnouncementsScreen> {
                             decoration: BoxDecoration(
                               color: isExpired
                                   ? Colors.grey.shade200
-                                  : AppColors.success.withOpacity(0.2),
+                                  : AppColors.success.withValues(alpha: 0.2),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
@@ -568,7 +568,7 @@ class _MyAnnouncementsScreenState extends State<MyAnnouncementsScreen> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: announcement.priorityColor.withOpacity(0.1),
+                        color: announcement.priorityColor.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Icon(
@@ -738,7 +738,7 @@ class _MyAnnouncementsScreenState extends State<MyAnnouncementsScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Error deactivating announcement: ${e.toString()}'),
+              content: Text('Failed to deactivate announcement. Please try again.'),
               backgroundColor: AppColors.error,
             ),
           );
@@ -747,3 +747,4 @@ class _MyAnnouncementsScreenState extends State<MyAnnouncementsScreen> {
     }
   }
 }
+

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/app_colors.dart';
 import '../../providers/auth_provider.dart';
@@ -75,7 +75,7 @@ class _ManageSitesScreenState extends State<ManageSitesScreen> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error loading sites: ${e.toString()}'),
+            content: Text('Unable to load sites. Please try again.'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -143,7 +143,7 @@ class _ManageSitesScreenState extends State<ManageSitesScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: ${e.toString()}'),
+            content: Text('Something went wrong. Please try again.'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -288,8 +288,8 @@ class _ManageSitesScreenState extends State<ManageSitesScreen> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            AppColors.primary.withOpacity(0.08),
-            AppColors.primary.withOpacity(0.03),
+            AppColors.primary.withValues(alpha: 0.08),
+            AppColors.primary.withValues(alpha: 0.03),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -339,7 +339,7 @@ class _ManageSitesScreenState extends State<ManageSitesScreen> {
           duration: const Duration(milliseconds: 200),
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: isSelected ? color.withOpacity(0.15) : Colors.white,
+            color: isSelected ? color.withValues(alpha: 0.15) : Colors.white,
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
               color: isSelected ? color : Colors.grey.shade300,
@@ -439,8 +439,8 @@ class _ManageSitesScreenState extends State<ManageSitesScreen> {
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
                     color: isActive
-                        ? AppColors.primary.withOpacity(0.1)
-                        : Colors.grey.withOpacity(0.1),
+                        ? AppColors.primary.withValues(alpha: 0.1)
+                        : Colors.grey.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
@@ -600,3 +600,4 @@ class _ManageSitesScreenState extends State<ManageSitesScreen> {
     });
   }
 }
+

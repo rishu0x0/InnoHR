@@ -1,4 +1,4 @@
-import 'dart:io';
+﻿import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:camera/camera.dart';
@@ -212,7 +212,7 @@ class _ProxyPunchActionScreenState extends State<ProxyPunchActionScreen> {
     } catch (e) {
       if (mounted) {
         setState(() {
-          _errorMessage = e.toString();
+          _errorMessage = e.toString().replaceAll(RegExp(r'Exception:\s*'), '').replaceAll(RegExp(r'Error:\s*'), '').trim();
           _isUploading = false;
         });
       }
@@ -251,7 +251,7 @@ class _ProxyPunchActionScreenState extends State<ProxyPunchActionScreen> {
                   if (_errorMessage != null)
                     Container(
                       padding: const EdgeInsets.all(12),
-                      color: AppColors.error.withOpacity(0.1),
+                      color: AppColors.error.withValues(alpha: 0.1),
                       child: Text(_errorMessage!, style: const TextStyle(color: AppColors.error)),
                     ),
                   
@@ -340,3 +340,4 @@ class _ProxyPunchActionScreenState extends State<ProxyPunchActionScreen> {
     );
   }
 }
+

@@ -23,7 +23,7 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
 
   // Placeholder data for workers
   final List<Map<String, String>> _workers = [
-    {'id': '1', 'name': 'John Doe', 'role': 'Construction Worker'},
+    {'id': '1', 'name': 'John Doe', 'role': 'Outsourced Personnel'},
     {'id': '2', 'name': 'Jane Smith', 'role': 'Electrician'},
     {'id': '3', 'name': 'Mike Johnson', 'role': 'Plumber'},
     {'id': '4', 'name': 'Sarah Williams', 'role': 'Painter'},
@@ -99,7 +99,7 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
               _buildSectionHeader('Assignment'),
               const SizedBox(height: 16),
               
-              // Worker Selection
+              // Outsourced Personnel Selection
               _buildWorkerDropdown(),
               const SizedBox(height: 16),
               
@@ -138,7 +138,7 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
     return DropdownButtonFormField<String>(
       value: _selectedWorker,
       decoration: InputDecoration(
-        labelText: 'Assign to Worker',
+        labelText: 'Assign to Outsourced Personnel',
         prefixIcon: const Icon(Icons.person),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -227,7 +227,7 @@ class _AssignTaskScreenState extends State<AssignTaskScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          color: isSelected ? color.withOpacity(0.2) : Colors.grey.shade100,
+          color: isSelected ? color.withValues(alpha: 0.2) : Colors.grey.shade100,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: isSelected ? color : Colors.grey.shade300,

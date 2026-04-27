@@ -8,7 +8,7 @@ import '../../services/users_service.dart';
 import '../../utils/role_utils.dart';
 // import 'worker_list_screen.dart';
 import 'workers_in_my_sites_screen.dart';
-/// Add Worker to Site Screen for Site Coordinators
+/// Add Outsourced Personnel to Site Screen for Site Coordinators
 /// Allows coordinators to assign unassigned workers to their sites
 class AddWorkerToSiteScreen extends StatefulWidget {
   const AddWorkerToSiteScreen({super.key});
@@ -33,6 +33,14 @@ class _AddWorkerToSiteScreenState extends State<AddWorkerToSiteScreen> {
   
   final SitesService _sitesService = SitesService();
   final UsersService _usersService = UsersService();
+
+  /// Strips Exception/Error prefixes for user-friendly display.
+  String _cleanError(dynamic error) {
+    String msg = error.toString();
+    msg = msg.replaceAll(RegExp(r'^Exception:\s*'), '');
+    msg = msg.replaceAll(RegExp(r'^Error:\s*'), '');
+    return msg.trim();
+  }
 
   @override
   void initState() {
@@ -83,7 +91,7 @@ class _AddWorkerToSiteScreenState extends State<AddWorkerToSiteScreen> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error loading sites: ${e.toString()}'),
+            content: Text('Unable to load sites. ${_cleanError(e)}'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -126,7 +134,7 @@ class _AddWorkerToSiteScreenState extends State<AddWorkerToSiteScreen> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error loading workers: ${e.toString()}'),
+            content: Text('Unable to load workers. ${_cleanError(e)}'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -165,7 +173,7 @@ class _AddWorkerToSiteScreenState extends State<AddWorkerToSiteScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error checking site coordinator: ${e.toString()}'),
+            content: Text('Unable to verify site status. ${_cleanError(e)}'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -177,7 +185,7 @@ class _AddWorkerToSiteScreenState extends State<AddWorkerToSiteScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Add Worker to Site'),
+        title: const Text('Add Outsourced Personnel to Site'),
         elevation: 0,
       ),
       body: SingleChildScrollView(
@@ -200,9 +208,9 @@ class _AddWorkerToSiteScreenState extends State<AddWorkerToSiteScreen> {
                   margin: const EdgeInsets.only(top: 8),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.error.withOpacity(0.1),
+                    color: AppColors.error.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: AppColors.error.withOpacity(0.3)),
+                    border: Border.all(color: AppColors.error.withValues(alpha: 0.3)),
                   ),
                   child: Row(
                     children: [
@@ -219,15 +227,15 @@ class _AddWorkerToSiteScreenState extends State<AddWorkerToSiteScreen> {
                 ),
               const SizedBox(height: 24),
 
-              // Worker Selection
-              _buildSectionHeader('Select Worker', Icons.person),
+              // Outsourced Personnel Selection
+              _buildSectionHeader('Select Outsourced Personnel', Icons.person),
               const SizedBox(height: 12),
               _buildWorkerDropdown(),
               const SizedBox(height: 32),
 
               // Assign Button
               CustomButton(
-                text: 'Assign Worker to Site',
+                text: 'Assign Outsourced Personnel to Site',
                 onPressed: (_isLoading || (_selectedSiteId != null && !_hasCoordinator)) 
                     ? () {} 
                     : _assignWorker,
@@ -244,10 +252,10 @@ class _AddWorkerToSiteScreenState extends State<AddWorkerToSiteScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColors.info.withOpacity(0.1),
+                  color: AppColors.info.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: AppColors.info.withOpacity(0.3),
+                    color: AppColors.info.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Row(
@@ -290,10 +298,10 @@ class _AddWorkerToSiteScreenState extends State<AddWorkerToSiteScreen> {
                   margin: const EdgeInsets.only(top: 16),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: AppColors.warning.withOpacity(0.1),
+                    color: AppColors.warning.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: AppColors.warning.withOpacity(0.3),
+                      color: AppColors.warning.withValues(alpha: 0.3),
                     ),
                   ),
                   child: Row(
@@ -326,7 +334,7 @@ class _AddWorkerToSiteScreenState extends State<AddWorkerToSiteScreen> {
         gradient: LinearGradient(
           colors: [
             AppColors.primary,
-            AppColors.primary.withOpacity(0.7),
+            AppColors.primary.withValues(alpha: 0.7),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -338,7 +346,7 @@ class _AddWorkerToSiteScreenState extends State<AddWorkerToSiteScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(
@@ -353,7 +361,7 @@ class _AddWorkerToSiteScreenState extends State<AddWorkerToSiteScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Assign Worker to Site',
+                  'Assign Outsourced Personnel to Site',
                   style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
@@ -464,7 +472,7 @@ class _AddWorkerToSiteScreenState extends State<AddWorkerToSiteScreen> {
           value: _selectedWorkerId,
           isDense: true,
           decoration: InputDecoration(
-            labelText: 'Select Worker',
+            labelText: 'Select Outsourced Personnel',
             prefixIcon: const Icon(Icons.person, color: AppColors.primary, size: 20),
             contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
             border: OutlineInputBorder(
@@ -554,7 +562,7 @@ class _AddWorkerToSiteScreenState extends State<AddWorkerToSiteScreen> {
                 const Icon(Icons.check_circle, color: Colors.green, size: 28),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text('Worker Assigned Successfully'),
+                  child: Text('Outsourced Personnel Assigned Successfully'),
                 ),
               ],
             ),
@@ -567,7 +575,7 @@ class _AddWorkerToSiteScreenState extends State<AddWorkerToSiteScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.green.withOpacity(0.1),
+                    color: Colors.green.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Column(
@@ -585,7 +593,7 @@ class _AddWorkerToSiteScreenState extends State<AddWorkerToSiteScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Worker can now punch-in/out at this site',
+                        'Outsourced Personnel can now punch-in/out at this site',
                         style: TextStyle(
                           fontSize: 12,
                           color: Colors.grey.shade700,
@@ -618,7 +626,7 @@ class _AddWorkerToSiteScreenState extends State<AddWorkerToSiteScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: ${e.toString()}'),
+            content: Text('Failed to assign worker. ${_cleanError(e)}'),
             backgroundColor: AppColors.error,
             action: SnackBarAction(
               label: 'Retry',

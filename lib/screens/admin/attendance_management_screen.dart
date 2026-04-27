@@ -43,6 +43,14 @@ class _AttendanceManagementScreenState
   
   final SitesService _sitesService = SitesService();
 
+  /// Strips Exception/Error prefixes for user-friendly display.
+  String _cleanError(dynamic error) {
+    String msg = error.toString();
+    msg = msg.replaceAll(RegExp(r'^Exception:\s*'), '');
+    msg = msg.replaceAll(RegExp(r'^Error:\s*'), '');
+    return msg.trim();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -95,7 +103,7 @@ class _AttendanceManagementScreenState
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error loading sites: ${e.toString()}'),
+            content: Text('Unable to load sites. ${_cleanError(e)}'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -149,7 +157,7 @@ class _AttendanceManagementScreenState
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error loading users: ${e.toString()}'),
+            content: Text('Unable to load users. ${_cleanError(e)}'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -218,7 +226,7 @@ class _AttendanceManagementScreenState
         gradient: LinearGradient(
           colors: [
             AppColors.primary,
-            AppColors.primary.withOpacity(0.7),
+            AppColors.primary.withValues(alpha: 0.7),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -230,7 +238,7 @@ class _AttendanceManagementScreenState
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(
@@ -352,7 +360,7 @@ class _AttendanceManagementScreenState
           value: _selectedWorkerId,
           isDense: true,
           decoration: InputDecoration(
-            labelText: isAdmin ? 'Select User' : 'Select Worker',
+            labelText: isAdmin ? 'Select User' : 'Select Outsourced Personnel',
             prefixIcon: const Icon(Icons.person, color: AppColors.primary, size: 20),
             contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
             border: OutlineInputBorder(

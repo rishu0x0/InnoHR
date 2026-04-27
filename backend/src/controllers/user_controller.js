@@ -135,6 +135,46 @@ const getUnassignedCoordinators = async (req, res) => {
     }
 };
 
+/**
+ * GET /users/unassigned-dees?siteId=xxx
+ * Returns DEEs not assigned to a specific site (for EE dropdown)
+ */
+const getUnassignedDees = async (req, res) => {
+    try {
+        const siteId = req.query.siteId || null;
+        const dees = await userService.getUnassignedDees(siteId);
+
+        return sendSuccess(
+            res,
+            { dees },
+            'Available DEEs retrieved successfully',
+        );
+    } catch (error) {
+        console.error('Error in getUnassignedDees:', error);
+        return sendError(res, 'Failed to fetch available DEEs', 500);
+    }
+};
+
+/**
+ * GET /users/unassigned-aes?siteId=xxx
+ * Returns AEs not assigned to a specific site (for DEE dropdown)
+ */
+const getUnassignedAes = async (req, res) => {
+    try {
+        const siteId = req.query.siteId || null;
+        const aes = await userService.getUnassignedAes(siteId);
+
+        return sendSuccess(
+            res,
+            { aes },
+            'Available AEs retrieved successfully',
+        );
+    } catch (error) {
+        console.error('Error in getUnassignedAes:', error);
+        return sendError(res, 'Failed to fetch available AEs', 500);
+    }
+};
+
 module.exports = {
     getUnassignedWorkers,
     getSiteCoordinators,
@@ -142,4 +182,6 @@ module.exports = {
     getMyCurrentSiteAssignment,
     promoteUser,
     demoteUser,
+    getUnassignedDees,
+    getUnassignedAes,
 };

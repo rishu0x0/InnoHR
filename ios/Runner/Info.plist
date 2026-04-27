@@ -38,6 +38,12 @@
 	<string>This app needs location access to track attendance location</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>This app needs location access to verify attendance location</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_dartVmService._tcp</string>
+	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Allow Flutter tools to connect to the Dart VM service for debugging</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

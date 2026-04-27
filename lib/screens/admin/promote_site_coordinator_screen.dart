@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/app_colors.dart';
 import '../../providers/auth_provider.dart';
@@ -71,7 +71,7 @@ class _PromoteSiteCoordinatorScreenState
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error loading workers: ${e.toString()}'),
+            content: Text('Unable to load workers. Please try again.'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -115,7 +115,7 @@ class _PromoteSiteCoordinatorScreenState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Promotion failed: ${e.toString()}'),
+            content: Text('Promotion failed. Please try again.'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -218,7 +218,7 @@ class _PromoteSiteCoordinatorScreenState
               _buildHeaderCard(),
               const SizedBox(height: 24),
 
-              // Unassigned Worker Selection
+              // Unassigned Outsourced Personnel Selection
               Row(
                 children: [
                   Icon(Icons.engineering, color: AppColors.primary, size: 20),
@@ -261,7 +261,7 @@ class _PromoteSiteCoordinatorScreenState
         gradient: LinearGradient(
           colors: [
             AppColors.primary,
-            AppColors.primary.withOpacity(0.7),
+            AppColors.primary.withValues(alpha: 0.7),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -273,7 +273,7 @@ class _PromoteSiteCoordinatorScreenState
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(
@@ -323,7 +323,7 @@ class _PromoteSiteCoordinatorScreenState
           value: _selectedWorkerId,
           isDense: true,
           decoration: InputDecoration(
-            labelText: 'Worker',
+            labelText: 'Outsourced Personnel',
             prefixIcon: const Icon(Icons.person_search, color: AppColors.primary, size: 20),
             contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
             border: OutlineInputBorder(
@@ -375,3 +375,4 @@ class _PromoteSiteCoordinatorScreenState
     );
   }
 }
+

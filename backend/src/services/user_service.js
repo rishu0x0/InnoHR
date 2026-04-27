@@ -7,7 +7,6 @@ const prisma = require('../config/db');
  */
 const getUsersBySite = async (siteId) => {
     try {
-        // Get all user assignments for this site
         const siteAssignments = await prisma.siteUserAssignment.findMany({
             where: {
                 site_id: siteId,
@@ -29,7 +28,7 @@ const getUsersBySite = async (siteId) => {
             .map((assignment) => ({
                 id: assignment.user.id,
                 name: assignment.user.full_name,
-                role: assignment.user.role,
+                role: assignment.assigned_role === 'sitecoordinator' ? 'site_coordinator' : assignment.assigned_role,
                 mobile_number: assignment.user.mobile_number,
             }));
 
@@ -46,7 +45,6 @@ const getUsersBySite = async (siteId) => {
  */
 const getUnassignedWorkers = async () => {
     try {
-        // First, get all user IDs that have site assignments
         const assignedUserIds = await prisma.siteUserAssignment.findMany({
             select: {
                 user_id: true,
@@ -55,7 +53,6 @@ const getUnassignedWorkers = async () => {
 
         const assignedIds = assignedUserIds.map(assignment => assignment.user_id);
 
-        // Get all users with role 'worker' who are NOT in the assigned list
         const unassignedWorkers = await prisma.users.findMany({
             where: {
                 role: 'worker',
@@ -115,7 +112,6 @@ const getSiteCoordinators = async () => {
  */
 const getUnassignedCoordinators = async () => {
     try {
-        // Get IDs of coordinators who already have a site assignment
         const assignedCoordinatorIds = await prisma.siteUserAssignment.findMany({
             where: {
                 assigned_role: 'sitecoordinator',
@@ -127,7 +123,6 @@ const getUnassignedCoordinators = async () => {
 
         const assignedIds = assignedCoordinatorIds.map(a => a.user_id);
 
-        // Get all site_coordinators NOT in the assigned list
         const unassignedCoordinators = await prisma.users.findMany({
             where: {
                 role: 'site_coordinator',
@@ -160,7 +155,6 @@ const getUnassignedCoordinators = async () => {
  */
 const getMyCurrentSiteAssignment = async (userId) => {
     try {
-        // Find the site assignment for this user
         const assignment = await prisma.siteUserAssignment.findFirst({
             where: {
                 user_id: userId,
@@ -202,7 +196,6 @@ const getMyCurrentSiteAssignment = async (userId) => {
  */
 const promoteUser = async (userId) => {
     try {
-        // 1. Confirm user exists and role='worker'
         const user = await prisma.users.findUnique({
             where: { id: userId },
             select: { role: true }
@@ -216,7 +209,6 @@ const promoteUser = async (userId) => {
             throw new Error('User is not a worker.');
         }
 
-        // 2. Update role -> 'site_coordinator'
         const updatedUser = await prisma.users.update({
             where: { id: userId },
             data: { role: 'site_coordinator' },
@@ -228,7 +220,6 @@ const promoteUser = async (userId) => {
             }
         });
 
-        // 3. Update assigned_role in site_user_assignments (if assigned)
         await prisma.siteUserAssignment.updateMany({
             where: { user_id: userId, assigned_role: 'worker' },
             data: { assigned_role: 'sitecoordinator' }
@@ -249,7 +240,6 @@ const promoteUser = async (userId) => {
  */
 const demoteUser = async (userId) => {
     try {
-        // 1. Confirm user exists and role='site_coordinator'
         const user = await prisma.users.findUnique({
             where: { id: userId },
             select: { role: true }
@@ -263,7 +253,7 @@ const demoteUser = async (userId) => {
             throw new Error('User is not a site coordinator.');
         }
 
-        // 2. Check if this coordinator is the only one on any of their assigned sites
+        // Check if this coordinator is the only one on any of their assigned sites
         const assignments = await prisma.siteUserAssignment.findMany({
             where: { user_id: userId, assigned_role: 'sitecoordinator' },
             select: { site_id: true },
@@ -278,7 +268,6 @@ const demoteUser = async (userId) => {
             });
 
             if (coordinatorCount <= 1) {
-                // Get site name for the error message
                 const site = await prisma.site.findUnique({
                     where: { id: assignment.site_id },
                     select: { name: true },
@@ -287,7 +276,6 @@ const demoteUser = async (userId) => {
             }
         }
 
-        // 3. Update role -> 'worker'
         const updatedUser = await prisma.users.update({
             where: { id: userId },
             data: { role: 'worker' },
@@ -299,7 +287,6 @@ const demoteUser = async (userId) => {
             }
         });
 
-        // 4. Update assigned_role in site_user_assignments (if assigned)
         await prisma.siteUserAssignment.updateMany({
             where: { user_id: userId, assigned_role: 'sitecoordinator' },
             data: { assigned_role: 'worker' }
@@ -312,6 +299,85 @@ const demoteUser = async (userId) => {
     }
 };
 
+/**
+ * Get all DEEs not assigned to a specific site
+ * @param {String|null} siteId - Optional site ID to filter against
+ * @returns {Array} Array of unassigned DEEs
+ */
+const getUnassignedDees = async (siteId = null) => {
+    try {
+        let excludedIds = [];
+
+        if (siteId) {
+            // Get DEE IDs already assigned to this specific site
+            const assignedDees = await prisma.siteDeeMap.findMany({
+                where: { site_id: siteId },
+                select: { dee_id: true },
+            });
+            excludedIds = assignedDees.map(a => a.dee_id);
+        }
+
+        const dees = await prisma.users.findMany({
+            where: {
+                role: 'dee',
+                id: { notIn: excludedIds },
+            },
+            select: {
+                id: true,
+                full_name: true,
+                mobile_number: true,
+                role: true,
+                office: true,
+            },
+            orderBy: { full_name: 'asc' },
+        });
+
+        return dees;
+    } catch (error) {
+        console.error('Error in getUnassignedDees:', error);
+        throw error;
+    }
+};
+
+/**
+ * Get all AEs not assigned to a specific site
+ * @param {String|null} siteId - Optional site ID to filter against
+ * @returns {Array} Array of unassigned AEs
+ */
+const getUnassignedAes = async (siteId = null) => {
+    try {
+        let excludedIds = [];
+
+        if (siteId) {
+            const assignedAes = await prisma.siteAeMap.findMany({
+                where: { site_id: siteId },
+                select: { ae_id: true },
+            });
+            excludedIds = assignedAes.map(a => a.ae_id);
+        }
+
+        const aes = await prisma.users.findMany({
+            where: {
+                role: 'ae',
+                id: { notIn: excludedIds },
+            },
+            select: {
+                id: true,
+                full_name: true,
+                mobile_number: true,
+                role: true,
+                office: true,
+            },
+            orderBy: { full_name: 'asc' },
+        });
+
+        return aes;
+    } catch (error) {
+        console.error('Error in getUnassignedAes:', error);
+        throw error;
+    }
+};
+
 module.exports = {
     getUsersBySite,
     getUnassignedWorkers,
@@ -320,4 +386,6 @@ module.exports = {
     getMyCurrentSiteAssignment,
     promoteUser,
     demoteUser,
+    getUnassignedDees,
+    getUnassignedAes,
 };

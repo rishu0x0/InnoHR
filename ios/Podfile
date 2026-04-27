@@ -40,6 +40,13 @@ post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
 
+    # Enforce minimum iOS deployment target for all pods
+    target.build_configurations.each do |config|
+      if config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'].to_f < 13.0
+        config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '13.0'
+      end
+    end
+
     # Enable permission_handler permissions via GCC preprocessor macros
     # Without these, permission_handler_apple compiles out all permission code
     target.build_configurations.each do |config|

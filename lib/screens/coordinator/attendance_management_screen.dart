@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/app_colors.dart';
 import '../../providers/auth_provider.dart';
@@ -89,7 +89,7 @@ class _AttendanceManagementScreenState
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error loading sites: ${e.toString()}'),
+            content: Text('Unable to load sites. Please try again.'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -139,7 +139,7 @@ class _AttendanceManagementScreenState
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error loading workers: ${e.toString()}'),
+            content: Text('Unable to load workers. Please try again.'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -171,7 +171,7 @@ class _AttendanceManagementScreenState
             _buildSiteDropdown(),
             const SizedBox(height: 16),
 
-            // Worker Selection (only shown if site is selected)
+            // Outsourced Personnel Selection (only shown if site is selected)
             if (_selectedSiteId != null) ...[
               _buildWorkerDropdown(),
               const SizedBox(height: 16),
@@ -205,7 +205,7 @@ class _AttendanceManagementScreenState
         gradient: LinearGradient(
           colors: [
             AppColors.primary,
-            AppColors.primary.withOpacity(0.7),
+            AppColors.primary.withValues(alpha: 0.7),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -217,7 +217,7 @@ class _AttendanceManagementScreenState
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(
@@ -335,7 +335,7 @@ class _AttendanceManagementScreenState
         child: DropdownButtonFormField<String>(
           value: _selectedWorkerId,
           decoration: InputDecoration(
-            labelText: 'Select Worker',
+            labelText: 'Select Outsourced Personnel',
             prefixIcon: const Icon(Icons.person, color: AppColors.primary),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -569,3 +569,4 @@ class _AttendanceManagementScreenState
     );
   }
 }
+

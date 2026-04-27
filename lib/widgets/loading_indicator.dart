@@ -37,7 +37,7 @@ class LoadingIndicator extends StatelessWidget {
 
     if (overlay) {
       return Container(
-        color: Colors.black.withOpacity(0.3),
+        color: Colors.black.withValues(alpha: 0.3),
         child: content,
       );
     }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/app_colors.dart';
 import '../../providers/auth_provider.dart';
@@ -107,7 +107,7 @@ class _WorkerSiteAssignmentScreenState extends State<WorkerSiteAssignmentScreen>
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error loading sites: ${e.toString()}'),
+            content: Text('Unable to load sites. Please try again.'),
             backgroundColor: AppColors.error,
           ),
         );
@@ -169,7 +169,7 @@ class _WorkerSiteAssignmentScreenState extends State<WorkerSiteAssignmentScreen>
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.green.withOpacity(0.1),
+                    color: Colors.green.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Column(
@@ -215,7 +215,7 @@ class _WorkerSiteAssignmentScreenState extends State<WorkerSiteAssignmentScreen>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: ${e.toString()}'),
+            content: Text('Something went wrong. Please try again.'),
             backgroundColor: AppColors.error,
             action: SnackBarAction(
               label: 'Retry',
@@ -312,7 +312,7 @@ class _WorkerSiteAssignmentScreenState extends State<WorkerSiteAssignmentScreen>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: ${e.toString()}'),
+            content: Text('Something went wrong. Please try again.'),
             backgroundColor: AppColors.error,
             action: SnackBarAction(
               label: 'Retry',
@@ -376,7 +376,7 @@ class _WorkerSiteAssignmentScreenState extends State<WorkerSiteAssignmentScreen>
         gradient: LinearGradient(
           colors: [
             AppColors.primary,
-            AppColors.primary.withOpacity(0.7),
+            AppColors.primary.withValues(alpha: 0.7),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -388,7 +388,7 @@ class _WorkerSiteAssignmentScreenState extends State<WorkerSiteAssignmentScreen>
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.2),
+              color: Colors.white.withValues(alpha: 0.2),
               borderRadius: BorderRadius.circular(12),
             ),
             child: const Icon(
@@ -475,7 +475,7 @@ class _WorkerSiteAssignmentScreenState extends State<WorkerSiteAssignmentScreen>
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withOpacity(0.1),
+                        color: AppColors.primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Icon(
@@ -513,7 +513,7 @@ class _WorkerSiteAssignmentScreenState extends State<WorkerSiteAssignmentScreen>
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.green.withOpacity(0.1),
+                    color: Colors.green.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
@@ -639,10 +639,10 @@ class _WorkerSiteAssignmentScreenState extends State<WorkerSiteAssignmentScreen>
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.info.withOpacity(0.1),
+        color: AppColors.info.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: AppColors.info.withOpacity(0.3),
+          color: AppColors.info.withValues(alpha: 0.3),
         ),
       ),
       child: Row(
@@ -664,9 +664,9 @@ class _WorkerSiteAssignmentScreenState extends State<WorkerSiteAssignmentScreen>
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  '• You can only be assigned to ONE site at a time\n'
-                  '• You must leave your current site before joining another\n'
-                  '• You can punch-in/out only at your assigned site',
+                  'â€¢ You can only be assigned to ONE site at a time\n'
+                  'â€¢ You must leave your current site before joining another\n'
+                  'â€¢ You can punch-in/out only at your assigned site',
                   style: TextStyle(
                     fontSize: 13,
                     color: Colors.grey.shade700,
@@ -681,3 +681,4 @@ class _WorkerSiteAssignmentScreenState extends State<WorkerSiteAssignmentScreen>
     );
   }
 }
+

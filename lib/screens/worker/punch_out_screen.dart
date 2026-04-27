@@ -408,7 +408,7 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
             child: Container(
               decoration: BoxDecoration(
                 border: Border.all(
-                  color: Colors.white.withOpacity(0.5),
+                  color: Colors.white.withValues(alpha: 0.5),
                   width: 2,
                 ),
                 borderRadius: BorderRadius.circular(16),
@@ -423,7 +423,7 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.7),
+                color: Colors.black.withValues(alpha: 0.7),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: const Text(
@@ -456,7 +456,7 @@ class _PunchOutScreenState extends State<PunchOutScreen> {
           Positioned.fill(
             child: Container(
               decoration: BoxDecoration(
-                color: Colors.red.withOpacity(0.2),
+                color: Colors.red.withValues(alpha: 0.2),
                 border: Border.all(
                   color: Colors.red,
                   width: 3,

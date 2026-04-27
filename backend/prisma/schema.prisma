@@ -24,7 +24,9 @@ model users {
   email             String?   @unique @db.VarChar(255)
   email_verified    Boolean   @default(false)
   profile_image_url String?   @db.Text
-  aadhar_number     String    @db.VarChar(12)
+  aadhar_number     String?   @db.VarChar(12)
+  designation       String?   @db.VarChar(10)
+  office            String?   @db.VarChar(255)
   created_at        DateTime  @default(now()) @db.Timestamp(6)
   updated_at        DateTime  @updatedAt @db.Timestamp(6)
   last_login_at     DateTime? @db.Timestamp(6)
@@ -34,6 +36,14 @@ model users {
   site_user_assignments  SiteUserAssignment[]
   announcements_created  Announcement[]
   documents              user_documents[]
+  user_devices           user_devices[]
+
+  // Engineering hierarchy relations
+  sites_created_as_ee    Site[]        @relation("SitesCreatedByEE")
+  dee_assignments        SiteDeeMap[]  @relation("DeeUser")
+  dee_assigned_by        SiteDeeMap[]  @relation("DeeAssignedByEE")
+  ae_assignments         SiteAeMap[]   @relation("AeUser")
+  ae_assigned_by         SiteAeMap[]   @relation("AeAssignedByDEE")
 
   @@unique([country_code, mobile_number], name: "country_code_mobile_number")
 
@@ -93,12 +103,17 @@ model Site {
   latitude              Decimal?             @db.Decimal(10, 8)
   longitude             Decimal?             @db.Decimal(11, 8)
   is_active             Boolean              @default(true)
+  created_by_ee_id      String?              @db.Uuid
   created_at            DateTime             @default(now()) @db.Timestamp(6)
   updated_at            DateTime             @updatedAt @db.Timestamp(6)
+
+  creator_ee            users?               @relation("SitesCreatedByEE", fields: [created_by_ee_id], references: [id], onDelete: SetNull)
   attendance_master     AttendanceMaster[]
   attendance_stg        AttendanceStg[]
   announcements         Announcement[]
   site_user_assignments SiteUserAssignment[]
+  site_dee_maps         SiteDeeMap[]
+  site_ae_maps          SiteAeMap[]
 
   @@map("sites")
 }
@@ -145,6 +160,40 @@ model SiteUserAssignment {
   @@map("site_user_assignments")
 }
 
+/// Junction table: Maps DEEs to Sites. A DEE can be assigned to multiple sites by different EEs.
+model SiteDeeMap {
+  id                String   @id @default(uuid()) @db.Uuid
+  site_id           String   @db.Uuid
+  dee_id            String   @db.Uuid
+  assigned_by_ee_id String   @db.Uuid
+  created_at        DateTime @default(now()) @db.Timestamp(6)
+
+  site              Site     @relation(fields: [site_id], references: [id], onDelete: Cascade)
+  dee               users    @relation("DeeUser", fields: [dee_id], references: [id], onDelete: Cascade)
+  assigned_by       users    @relation("DeeAssignedByEE", fields: [assigned_by_ee_id], references: [id])
+
+  @@unique([site_id, dee_id])
+  @@index([dee_id])
+  @@map("site_dee_map")
+}
+
+/// Junction table: Maps AEs to Sites. An AE can be assigned to multiple sites by different DEEs.
+model SiteAeMap {
+  id                 String   @id @default(uuid()) @db.Uuid
+  site_id            String   @db.Uuid
+  ae_id              String   @db.Uuid
+  assigned_by_dee_id String   @db.Uuid
+  created_at         DateTime @default(now()) @db.Timestamp(6)
+
+  site               Site     @relation(fields: [site_id], references: [id], onDelete: Cascade)
+  ae                 users    @relation("AeUser", fields: [ae_id], references: [id], onDelete: Cascade)
+  assigned_by        users    @relation("AeAssignedByDEE", fields: [assigned_by_dee_id], references: [id])
+
+  @@unique([site_id, ae_id])
+  @@index([ae_id])
+  @@map("site_ae_map")
+}
+
 model user_documents {
   id            String   @id @default(uuid()) @db.Uuid
   user_id       String   @db.Uuid
@@ -172,4 +221,51 @@ model email_otps {
 
   @@index([email])
   @@map("email_otps")
+}
+
+/// Mobile OTP storage for government official registration verification
+model mobile_otps {
+  id           String   @id @default(uuid()) @db.Uuid
+  country_code String   @db.VarChar(10)
+  mobile       String   @db.VarChar(20)
+  otp          String   @db.VarChar(6)
+  expires_at   DateTime @db.Timestamp(6)
+  is_used      Boolean  @default(false)
+  created_at   DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([country_code, mobile])
+  @@map("mobile_otps")
+}
+
+/// Aadhaar OTP storage for worker registration via Sandbox KYC API
+model aadhaar_otps {
+  id             String   @id @default(uuid()) @db.Uuid
+  aadhaar_number String   @db.VarChar(12)
+  reference_id   String   @db.VarChar(255)
+  expires_at     DateTime @db.Timestamp(6)
+  is_verified    Boolean  @default(false)
+  attempts       Int      @default(0) @db.Integer
+  created_at     DateTime @default(now()) @db.Timestamp(6)
+
+  @@index([aadhaar_number])
+  @@index([reference_id])
+  @@map("aadhaar_otps")
+}
+
+/// Track active devices per user for single-device login enforcement
+model user_devices {
+  id            String    @id @default(uuid()) @db.Uuid
+  user_id       String    @db.Uuid
+  device_id     String    @db.VarChar(255)
+  android_id    String?   @db.VarChar(255)
+  is_active     Boolean   @default(false)
+  last_login_at DateTime  @default(now()) @db.Timestamp(6)
+  created_at    DateTime  @default(now()) @db.Timestamp(6)
+  updated_at    DateTime  @updatedAt @db.Timestamp(6)
+
+  user          users     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, device_id])
+  @@index([user_id])
+  @@map("user_devices")
 }
